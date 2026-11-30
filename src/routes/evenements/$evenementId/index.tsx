@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { SujetIntrouvable } from '@/features/tournee/components/Introuvables';
 import { SujetCreuse } from '@/features/tournee/components/SujetCreuse';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 
@@ -22,6 +23,8 @@ export const Route = createFileRoute('/evenements/$evenementId/')({
       },
     ],
   }),
+  // Événement inconnu : le loader répond 404
+  notFoundComponent: SujetIntrouvable,
   component: PageSujet,
 });
 

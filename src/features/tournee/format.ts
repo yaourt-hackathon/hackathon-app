@@ -69,3 +69,16 @@ export function formaterEcheance(iso: string): string {
 export function compter(nb: number, mot: string): string {
   return `${nb} ${mot}${nb > 1 ? 's' : ''}`;
 }
+
+/**
+ * « Aucun sujet repéré », « 1 sujet repéré », « 3 sujets repérés » : le
+ * nombre, le mot et son participe accordés (mots masculins).
+ */
+export function compterAccorde(
+  nb: number,
+  mot: string,
+  participe: string,
+): string {
+  if (nb === 0) return `Aucun ${mot} ${participe}`;
+  return `${compter(nb, mot)} ${participe}${nb > 1 ? 's' : ''}`;
+}
