@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
+import { CSP_STATIQUE, ENTETES_SECURITE } from './src/lib/securite/entetes';
 
 export default defineConfig({
   server: { port: 3000 },
@@ -16,6 +17,15 @@ export default defineConfig({
     tanstackStart(),
     viteReact(),
     // Sortie Node autonome dans .output/ (servie par `npm start`)
-    nitro(),
+    nitro({
+      // En-têtes de sécurité sur toutes les réponses, fichiers statiques
+      // compris. La CSP des pages, à nonce, vient de src/start.ts.
+      routeRules: {
+        '/**': { headers: ENTETES_SECURITE },
+        '/assets/**': {
+          headers: { 'Content-Security-Policy': CSP_STATIQUE },
+        },
+      },
+    }),
   ],
 });

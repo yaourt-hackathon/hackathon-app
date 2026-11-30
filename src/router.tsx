@@ -1,4 +1,5 @@
 import { createRouter } from '@tanstack/react-router';
+import { getGlobalStartContext } from '@tanstack/react-start';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 import { ErreurPage } from '@/components/ErreurPage';
 import { PageIntrouvable } from '@/components/PageIntrouvable';
@@ -17,6 +18,9 @@ export function getRouter() {
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: ErreurPage,
     defaultNotFoundComponent: PageIntrouvable,
+    // Nonce CSP de la requête (src/start.ts), posé sur les scripts inline du
+    // SSR. Côté navigateur, le router le relit dans la page.
+    ssr: { nonce: getGlobalStartContext()?.nonce },
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
