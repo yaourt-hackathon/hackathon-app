@@ -1,6 +1,6 @@
-# 0010. Poser les en-têtes de sécurité, avec une CSP à nonce
+# 0011. Poser les en-têtes de sécurité, avec une CSP à nonce
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-11-30
 - Décideurs : Maxime
 
