@@ -1,10 +1,16 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { trouverAppel } from '@/features/tournee/appel';
 import { FicheAppel } from '@/features/tournee/components/FicheAppel';
+import {
+  ClientIntrouvable,
+  SujetIntrouvable,
+} from '@/features/tournee/components/Introuvables';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { rechercheSelection } from '@/features/tournee/selection';
 
 // Client inconnu ou prospect (absent de la tournée) : 404
+const CLIENT_INCONNU = 'client-inconnu';
+
 export const Route = createFileRoute(
   '/evenements/$evenementId/appels/$compteId',
 )({
@@ -17,7 +23,8 @@ export const Route = createFileRoute(
       ),
     ]);
     const appel = trouverAppel(tournee.appels, params.compteId);
-    if (appel === null) throw notFound();
+    // `data` distingue ce 404 de celui d'un événement inconnu
+    if (appel === null) throw notFound({ data: CLIENT_INCONNU });
     return { titre: `${appel.nom_compte} · ${tournee.evenement.titre}` };
   },
   head: ({ loaderData }) => ({
@@ -29,6 +36,8 @@ export const Route = createFileRoute(
       },
     ],
   }),
+  notFoundComponent: ({ data }) =>
+    data === CLIENT_INCONNU ? <ClientAbsent /> : <SujetIntrouvable />,
   component: PageAppel,
 });
 
@@ -42,4 +51,9 @@ function PageAppel() {
       clients={clients}
     />
   );
+}
+
+function ClientAbsent() {
+  const { evenementId } = Route.useParams();
+  return <ClientIntrouvable evenementId={evenementId} />;
 }
