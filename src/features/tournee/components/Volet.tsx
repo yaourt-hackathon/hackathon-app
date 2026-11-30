@@ -10,12 +10,13 @@ import type {
 
 /**
  * Le volet de 640 px de la maquette v6 : ce que le commercial verrait ouvert à
- * côté de Pegasus. Il fait la hauteur de l'écran, donc la page ne défile
- * jamais : l'en-tête et les actions restent en place, seul le contenu défile.
+ * côté de Pegasus. Il prend la hauteur de l'écran sous le bandeau de démo
+ * (`__root.tsx`), donc la page ne défile jamais : l'en-tête et les actions
+ * restent en place, seul le contenu défile.
  */
 export function Volet({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-[640px] flex-col bg-surface">
+    <main className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col bg-surface">
       {children}
     </main>
   );

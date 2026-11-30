@@ -13,7 +13,7 @@ export const Route = createFileRoute('/marques/$id')({
 function Marque() {
   const { id } = Route.useParams();
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16">
+    <main className="mx-auto w-full max-w-5xl px-6 py-16">
       <Link
         to="/marques"
         className={linkVariants().base({ className: 'text-sm' })}

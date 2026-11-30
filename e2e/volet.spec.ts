@@ -23,6 +23,7 @@ for (const [largeur, hauteur] of [
       '/evenements/EVT-001/clients',
       '/evenements/EVT-001/appels',
       fiche,
+      '/a-propos',
     ]) {
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
