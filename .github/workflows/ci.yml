@@ -5,6 +5,11 @@ on:
   push:
     branches: [main, develop]
 
+# Lecture seule, écrit en clair plutôt qu'hérité des réglages du dépôt : aucun
+# job n'écrit dans le dépôt (l'artefact Playwright passe par le jeton du runner)
+permissions:
+  contents: read
+
 jobs:
   qualite:
     runs-on: ubuntu-latest

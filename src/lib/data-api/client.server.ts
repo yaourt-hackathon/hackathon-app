@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { createClient } from '@/lib/data-api/generated/client';
 import { zErreur } from '@/lib/data-api/generated/zod.gen';
 
