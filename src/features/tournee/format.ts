@@ -19,6 +19,12 @@ const courte = new Intl.DateTimeFormat('fr-FR', {
   month: '2-digit',
   year: 'numeric',
 });
+const abregee = new Intl.DateTimeFormat('fr-FR', {
+  ...options,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const jourMois = new Intl.DateTimeFormat('fr-FR', {
   ...options,
   day: '2-digit',
@@ -41,6 +47,9 @@ export const formaterDate = avec(date);
 
 /** « 2028-07-31 » → « 31/07/2028 ». */
 export const formaterDateCourte = avec(courte);
+
+/** « 2026-11-12 » → « 12 nov. 2026 ». */
+export const formaterDateAbregee = avec(abregee);
 
 /** « 2026-11-06 » → « 06/11 ». */
 export const formaterJourMois = avec(jourMois);

@@ -150,7 +150,7 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
           </ul>
           {/* Ce qui est simulé se dit, en démo comme sur l'API data */}
           <p className="text-xs text-muted">
-            Accroche et ingrédients préparés par l'équipe, en attendant l'IA
+            Accroche et ingrédients préparés par l'équipe, pas par l'IA
           </p>
         </div>
       )}

@@ -3,6 +3,7 @@ import {
   compter,
   compterAccorde,
   formaterDate,
+  formaterDateAbregee,
   formaterDateCourte,
   formaterEcheance,
   formaterJour,
@@ -22,6 +23,17 @@ describe('formaterDate', () => {
   it('laisse une date illisible telle quelle', () => {
     expect(formaterDate('bientôt')).toBe('bientôt');
     expect(formaterDate('2026-13-45')).toBe('2026-13-45');
+  });
+});
+
+describe('formaterDateAbregee', () => {
+  it('abrège le mois, sans décaler le jour', () => {
+    expect(formaterDateAbregee('2026-11-12')).toBe('12 nov. 2026');
+    expect(formaterDateAbregee('2026-07-01')).toBe('1 juil. 2026');
+  });
+
+  it('laisse une date illisible telle quelle', () => {
+    expect(formaterDateAbregee('2026-13-45')).toBe('2026-13-45');
   });
 });
 

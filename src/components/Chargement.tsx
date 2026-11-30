@@ -8,7 +8,7 @@ export function Chargement() {
   return (
     <main
       aria-busy="true"
-      className="mx-auto flex h-dvh w-full max-w-[640px] flex-col bg-surface"
+      className="mx-auto flex min-h-0 w-full max-w-[640px] flex-1 flex-col bg-surface"
     >
       <div className="flex shrink-0 flex-col gap-3.5 px-6 pt-5 pb-4">
         <Skeleton className="h-8 w-24 rounded-lg" />
