@@ -6,7 +6,7 @@
 
 ## Contexte
 
-Pour chaque appel, l'app montre au commercial un fait à dire et une question à poser (et des arguments, quand il y en a). Un LLM rédige ces textes à partir des chiffres de l'API data. La prod coûte 0 € et tourne sans GPU (ADR 0009). Le lien doit répondre du 3 au 31 décembre 2026, à n'importe quel visiteur. Règle produit : le commercial valide chaque texte, et l'écran dit qui l'a écrit.
+Pour chaque appel, l'app montre au commercial un fait à dire et une question à poser (et des arguments, quand il y en a). Un LLM rédige ces textes à partir des chiffres de l'API data. Le budget du cours est de 0 €. La prod tourne sans GPU, sur un abonnement qui ne coûte rien de plus à l'équipe (ADR 0009). Le lien doit répondre du 3 au 31 décembre 2026, à n'importe quel visiteur. Règle produit : le commercial valide chaque texte, et l'écran dit qui l'a écrit.
 
 L'équipe data a déjà un LLM local : Ollama, `llama3.2:3b`.
 
@@ -33,7 +33,7 @@ Nous choisissons l'option 5.
 
 ## Conséquences
 
-- Positives : de vrais textes du modèle, à 0 €, sans GPU ni clé. Rien ne part en prod sans relecture. Une réponse ne coûte rien et ne varie pas d'un visiteur à l'autre. Les textes suivent l'image de l'API, retour arrière compris.
+- Positives : de vrais textes du modèle, sans GPU, sans clé, sans dépense nouvelle. Rien ne part en prod sans relecture. Une réponse ne coûte rien et ne varie pas d'un visiteur à l'autre. Les textes suivent l'image de l'API, retour arrière compris.
 - Négatives, à accepter :
   - un nouvel événement ou compte n'a pas de texte d'IA avant le prochain lot relu : le gabarit le remplace ;
   - la relecture prend du temps à chaque lot ;
