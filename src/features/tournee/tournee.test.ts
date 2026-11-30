@@ -169,6 +169,10 @@ describe('construireTournee', () => {
     expect(
       construireTournee('demo', l, [compte('C1')]).appels[0]?.origine_textes,
     ).toBe('preparee');
+    // Ni modèle ni date tant que la source ne les dit pas
+    expect(construireTournee('api', l, [compte('C1')]).appels[0]).toMatchObject(
+      { modele_textes: null, date_textes: null },
+    );
   });
 });
 

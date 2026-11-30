@@ -12,7 +12,7 @@ import {
   surligner,
   texteACopier,
 } from '@/features/tournee/appel';
-import { libelleOrigine } from '@/features/tournee/libelles';
+import { libelleSource } from '@/features/tournee/libelles';
 import { copier } from '@/features/tournee/presse-papiers';
 import type { AppelClient } from '@/features/tournee/tournee';
 import { motsInterdits } from '@/features/tournee/vocabulaire';
@@ -110,8 +110,12 @@ export function PhraseAppel({ appel }: { appel: AppelClient }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <p className="min-w-40 flex-1 text-xs text-muted">
-          {libelleOrigine[appel.origine_textes]}
+        <p data-texte="source" className="min-w-40 flex-1 text-xs text-muted">
+          {libelleSource({
+            origine: appel.origine_textes,
+            modele: appel.modele_textes,
+            date: appel.date_textes,
+          })}
         </p>
         {modifie && (
           <Button size="sm" variant="ghost" onPress={retablir}>

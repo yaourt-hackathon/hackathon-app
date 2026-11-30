@@ -13,7 +13,7 @@ export function ErreurPage({ error }: ErrorComponentProps) {
   }, [queryErrorResetBoundary]);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <main className="mx-auto w-full max-w-3xl px-6 py-16">
       <h1 className="text-2xl font-semibold">Données indisponibles</h1>
       <Alert status="danger" className="mt-4">
         <Alert.Indicator />

@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import type { ReactNode } from 'react';
+import { BandeauDemo } from '@/components/BandeauDemo';
 import appCss from '@/styles.css?url';
 
 export interface RouterContext {
@@ -33,7 +34,10 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+      {/* Colonne de la hauteur de l'écran : le volet prend ce que le bandeau
+          laisse, une page plus longue déborde et défile normalement */}
+      <body className="flex h-dvh flex-col bg-background text-foreground antialiased">
+        <BandeauDemo />
         {children}
         {/* Une seule région de notifications pour toute l'app */}
         <Toast.Provider />
