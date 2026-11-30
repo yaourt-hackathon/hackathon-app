@@ -34,8 +34,13 @@ jobs:
       - run: railway up --service app --ci
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      # La version en ligne tourne bien sur le scénario de démo (ADR 0008)
+      # La version en ligne répond et tourne sur la source attendue (ADR 0008).
+      # Passer en api : changer DATA_SOURCE sur le service Railway ET la
+      # variable DATA_SOURCE de l'environnement GitHub production (ADR 0009)
       - run: |
-          curl -fsS --max-time 10 --retry 5 --retry-all-errors "$URL/api/health" | tee /dev/stderr | grep -q '"source":"demo"'
+          sante=$(curl -fsS --max-time 10 --retry 5 --retry-all-errors "$URL/api/health")
+          echo "$sante"
+          echo "$sante" | jq -e --arg source "$SOURCE" '.status == "ok" and .source == $source'
         env:
           URL: https://app-production-0acb17b9.up.railway.app
+          SOURCE: ${{ vars.DATA_SOURCE || 'demo' }}
