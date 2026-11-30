@@ -11,7 +11,7 @@ export const Route = createFileRoute('/marques/')({
 
 function Marques() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <main className="mx-auto w-full max-w-3xl px-6 py-16">
       <Link to="/" className={linkVariants().base({ className: 'text-sm' })}>
         ← Événements détectés
       </Link>

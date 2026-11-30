@@ -19,6 +19,12 @@ const courte = new Intl.DateTimeFormat('fr-FR', {
   month: '2-digit',
   year: 'numeric',
 });
+const abregee = new Intl.DateTimeFormat('fr-FR', {
+  ...options,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const jourMois = new Intl.DateTimeFormat('fr-FR', {
   ...options,
   day: '2-digit',
@@ -42,6 +48,9 @@ export const formaterDate = avec(date);
 /** « 2028-07-31 » → « 31/07/2028 ». */
 export const formaterDateCourte = avec(courte);
 
+/** « 2026-11-12 » → « 12 nov. 2026 ». */
+export const formaterDateAbregee = avec(abregee);
+
 /** « 2026-11-06 » → « 06/11 ». */
 export const formaterJourMois = avec(jourMois);
 
@@ -59,4 +68,17 @@ export function formaterEcheance(iso: string): string {
 /** « 1 client », « 3 clients » : le nombre et le mot accordé. */
 export function compter(nb: number, mot: string): string {
   return `${nb} ${mot}${nb > 1 ? 's' : ''}`;
+}
+
+/**
+ * « Aucun sujet repéré », « 1 sujet repéré », « 3 sujets repérés » : le
+ * nombre, le mot et son participe accordés (mots masculins).
+ */
+export function compterAccorde(
+  nb: number,
+  mot: string,
+  participe: string,
+): string {
+  if (nb === 0) return `Aucun ${mot} ${participe}`;
+  return `${compter(nb, mot)} ${participe}${nb > 1 ? 's' : ''}`;
 }

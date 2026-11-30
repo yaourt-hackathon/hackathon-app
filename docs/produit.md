@@ -55,6 +55,9 @@ Le parcours du KAM, dans l'ordre. Les six stories **Must** forment la démo ; l'
     - pourquoi ce client.
 - Should faits : copier la phrase d'appel, ouvrir la source, modifier le fait ou la question (pour cet appel, rien n'est enregistré).
 - En plus, simulés et dits à l'écran : « Marquer comme appelé » et son compteur, perdus au rechargement ou en quittant le sujet.
+- Ce qui est simulé se dit :
+  - sur toutes les pages, un bandeau discret, « Démo · les réponses de l'IA sont pré-calculées », mène à `/a-propos` : ce qui est réel, ce qui est simulé, pourquoi, et le lien du dépôt ;
+  - sous la phrase d'appel, sa source : écrite par le code, préparée par l'équipe, ou rédigée par l'IA et relue. Quand l'API data dira le modèle et la date d'un texte de l'IA : « Réponse pré-calculée · modèle · date · relue par une personne ».
 - Reste à faire :
   - saisir soi-même un événement ;
   - « Corriger » (discuter du sujet avec l'IA), masqué pour l'instant ;

@@ -1,6 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
 import { getGlobalStartContext } from '@tanstack/react-start';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
+import { Chargement } from '@/components/Chargement';
 import { ErreurPage } from '@/components/ErreurPage';
 import { PageIntrouvable } from '@/components/PageIntrouvable';
 import { createQueryClient } from '@/lib/query-client';
@@ -16,8 +17,12 @@ export function getRouter() {
     defaultPreload: 'intent',
     // Le cache de TanStack Query fait foi, pas celui du router
     defaultPreloadStaleTime: 0,
+    // Écrans d'état en français, à la forme du volet. Le chargement ne
+    // s'affiche qu'au-delà d'une seconde (défaut du router) : une navigation
+    // rapide ne clignote pas
+    defaultPendingComponent: Chargement,
     defaultErrorComponent: ErreurPage,
-    defaultNotFoundComponent: PageIntrouvable,
+    defaultNotFoundComponent: () => <PageIntrouvable />,
     // Nonce CSP de la requête (src/start.ts), posé sur les scripts inline du
     // SSR. Côté navigateur, le router le relit dans la page.
     ssr: { nonce: getGlobalStartContext()?.nonce },
