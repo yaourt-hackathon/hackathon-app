@@ -24,6 +24,10 @@ export interface AppelClient {
   fait: string;
   question: string;
   origine_textes: OrigineTexte;
+  /** Modèle qui a rédigé le fait et la question, `null` si inconnu. */
+  modele_textes: string | null;
+  /** Jour de leur rédaction (AAAA-MM-JJ), `null` si inconnu. */
+  date_textes: string | null;
   nb_produits_analyses: number;
   nb_probable: number;
   nb_possible: number;
@@ -74,6 +78,10 @@ export function construireTournee(
         question: appel.question,
         // En démo, tout texte vient du scénario écrit par l'équipe
         origine_textes: mode === 'demo' ? 'preparee' : appel.origine_textes,
+        // L'API data ne dit pas encore quel modèle a rédigé ses textes, ni
+        // quand : l'écran garde alors le libellé de leur origine
+        modele_textes: null,
+        date_textes: null,
         nb_produits_analyses: appel.nb_produits_analyses,
         nb_probable: appel.nb_probable,
         nb_possible: appel.nb_possible,

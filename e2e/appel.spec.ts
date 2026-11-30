@@ -4,7 +4,7 @@ import { modeDonnees, sansMotInterdit } from './outils';
 // Copier lit et écrit le presse-papiers du navigateur
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-const texte = (page: Page, quoi: 'fait' | 'question') =>
+const texte = (page: Page, quoi: 'fait' | 'question' | 'source') =>
   page.locator(`[data-texte="${quoi}"]:visible`);
 
 /** La fiche du premier appel d'EVT-001 (des prospects dans les deux modes). */
@@ -22,11 +22,19 @@ async function ouvrirFiche(page: Page) {
 
 test('la fiche : la phrase, sa source, la question, puis les onglets', async ({
   page,
+  request,
 }) => {
+  const mode = await modeDonnees(request);
   await ouvrirFiche(page);
   await expect(page.getByText(/^Appel 1 sur \d+$/)).toBeVisible();
   await expect(texte(page, 'fait')).toContainText('Source :');
   await expect(texte(page, 'question')).toHaveText(/\?$/);
+  // Qui a écrit la phrase : en démo, l'équipe, jamais l'IA
+  await expect(texte(page, 'source')).toHaveText(
+    mode === 'demo'
+      ? "Texte préparé par l'équipe, pas par l'IA"
+      : /^(Texte écrit par le code|Rédigé par l'IA|Réponse pré-calculée)/,
+  );
   const args = page.getByRole('tabpanel', { name: /^Arguments · \d+$/ });
   await expect(args.getByText('Étiquette du produit')).toBeVisible();
   await expect(args).toContainText(/Règlement \(UE\) 2023\/1545/);
