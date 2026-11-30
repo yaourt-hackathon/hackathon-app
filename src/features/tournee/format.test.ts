@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compter,
+  compterAccorde,
   formaterDate,
   formaterDateCourte,
   formaterEcheance,
@@ -46,5 +47,15 @@ describe('compter', () => {
     [3, '3 clients'],
   ])('%i → %s', (nb, texte) => {
     expect(compter(nb, 'client')).toBe(texte);
+  });
+});
+
+describe('compterAccorde', () => {
+  it.each([
+    [0, 'Aucun sujet repéré'],
+    [1, '1 sujet repéré'],
+    [3, '3 sujets repérés'],
+  ])('%i → %s', (nb, texte) => {
+    expect(compterAccorde(nb, 'sujet', 'repéré')).toBe(texte);
   });
 });
