@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { dataApiClient, donneesOuNull } from '@/lib/data-api/client.server';
 
 const reponse = (status: number) => new Response(null, { status });
