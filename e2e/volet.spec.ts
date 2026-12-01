@@ -23,6 +23,10 @@ for (const [largeur, hauteur] of [
       '/evenements/EVT-001/clients',
       '/evenements/EVT-001/appels',
       fiche,
+      '/a-propos',
+      // Les écrans d'état ont la forme du volet
+      '/evenements/EVT-999',
+      '/evenements/EVT-001/appels/CPT-999',
     ]) {
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

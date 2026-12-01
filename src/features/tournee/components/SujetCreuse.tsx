@@ -15,7 +15,7 @@ import {
   Sections,
   Volet,
 } from '@/features/tournee/components/Volet';
-import { compter } from '@/features/tournee/format';
+import { compter, compterAccorde } from '@/features/tournee/format';
 import {
   libelleOrigineReformulation,
   libelleStatut,
@@ -39,9 +39,11 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         retour={<Retour to="/">Accueil</Retour>}
         aDroite={<Pastille {...libelleStatut[evenement.statut_validation]} />}
         titre={evenement.titre}
-        sousTitre={`${compter(chiffres.nb_produits_touches, 'produit')} ${
-          chiffres.nb_produits_touches > 1 ? 'touchés' : 'touché'
-        } chez ${chiffres.nb_clients} de vos clients`}
+        sousTitre={
+          chiffres.nb_clients === 0
+            ? 'Aucun produit touché chez vos clients'
+            : `${compterAccorde(chiffres.nb_produits_touches, 'produit', 'touché')} chez ${chiffres.nb_clients} de vos clients`
+        }
       />
       <Contenu>
         <Onglets
@@ -151,7 +153,8 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         <Link to="/" className={buttonVariants({ variant: 'ghost' })}>
           Retour aux événements
         </Link>
-        {chiffres.nb_clients > 0 && (
+        {/* Sans client, pas de bouton mort : l'écran dit pourquoi */}
+        {chiffres.nb_clients > 0 ? (
           <Link
             to="/evenements/$evenementId/clients"
             params={{ evenementId }}
@@ -159,6 +162,10 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
           >
             Choisir les clients
           </Link>
+        ) : (
+          <p className="text-[13px] text-muted">
+            Aucun client à appeler sur ce sujet
+          </p>
         )}
       </Actions>
     </Volet>

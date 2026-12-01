@@ -46,6 +46,20 @@ export default defineConfig(
       ],
     },
   },
+  {
+    // Zod sans JIT, réglé avant tout schéma : sinon la CSP signale un eval
+    // (src/lib/zod.ts)
+    files: ['src/**'],
+    ignores: ['src/lib/zod.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [{ name: 'zod', message: "Importe z depuis '@/lib/zod'." }],
+        },
+      ],
+    },
+  },
   reactHooks.configs.flat['recommended-latest'],
   pluginQuery.configs['flat/recommended'],
   pluginRouter.configs['flat/recommended'],
