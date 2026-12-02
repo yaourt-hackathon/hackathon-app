@@ -89,7 +89,7 @@ export const scenario = {
       statut_validation: 'valide',
     },
     {
-      evenement_id: 'DEMO-01',
+      evenement_id: 'EVT-003',
       type: 'matiere_premiere',
       titre: "Lavande : récolte en baisse, tension sur l'huile essentielle",
       resume:
@@ -101,7 +101,7 @@ export const scenario = {
       statut_validation: 'test',
     },
     {
-      evenement_id: 'DEMO-02',
+      evenement_id: 'EVT-004',
       type: 'concurrence',
       titre: 'Un concurrent lance une gamme de soins à la rose',
       resume:
@@ -911,10 +911,10 @@ export const scenario = {
       ],
     },
 
-    // DEMO-01 : produits qui listent de la lavande. Réels pour Florame et
+    // EVT-003 : produits qui listent de la lavande. Réels pour Florame et
     // Cattier (huile essentielle, eau florale ou extrait sur l'étiquette).
     {
-      evenement_id: 'DEMO-01',
+      evenement_id: 'EVT-003',
       compte_id: 'DEMO-CPT-01',
       rang: 1,
       score: 37,
@@ -937,7 +937,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-01',
+      evenement_id: 'EVT-003',
       compte_id: 'CPT-001',
       rang: 2,
       score: 22,
@@ -958,7 +958,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-01',
+      evenement_id: 'EVT-003',
       compte_id: 'CPT-002',
       rang: 3,
       score: 15,
@@ -979,7 +979,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-01',
+      evenement_id: 'EVT-003',
       compte_id: 'DEMO-CPT-02',
       rang: 4,
       score: 12,
@@ -999,10 +999,10 @@ export const scenario = {
       ],
     },
 
-    // DEMO-02 : produits qui listent de la rose (eau florale, extrait), ou du
+    // EVT-004 : produits qui listent de la rose (eau florale, extrait), ou du
     // géraniol et du citronellol, deux molécules à l'odeur de rose.
     {
-      evenement_id: 'DEMO-02',
+      evenement_id: 'EVT-004',
       compte_id: 'DEMO-CPT-03',
       rang: 1,
       score: 27,
@@ -1024,7 +1024,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-02',
+      evenement_id: 'EVT-004',
       compte_id: 'CPT-003',
       rang: 2,
       score: 22,
@@ -1047,7 +1047,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-02',
+      evenement_id: 'EVT-004',
       compte_id: 'DEMO-CPT-04',
       rang: 3,
       score: 11,
@@ -1067,7 +1067,7 @@ export const scenario = {
       ],
     },
     {
-      evenement_id: 'DEMO-02',
+      evenement_id: 'EVT-004',
       compte_id: 'CPT-004',
       rang: 1,
       score: 23,

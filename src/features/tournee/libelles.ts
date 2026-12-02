@@ -65,12 +65,21 @@ export function libelleSource({ origine, modele, date }: SourceTexte): string {
     .join(' · ');
 }
 
-export const libelleOrigineReformulation: Record<
-  Reformulation['origine'],
-  string
-> = {
-  preparee:
-    "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients",
-  api: "Écrit à partir de l'API data, à relire avant de choisir les clients",
-  llm: "Réponse pré-calculée par l'IA, à relire avant de choisir les clients",
-};
+/**
+ * Sous la reformulation : qui l'a écrite, puis ce que le commercial en fait.
+ * « Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne.
+ * À relire avant de choisir les clients »
+ */
+export function libelleReformulation(
+  reformulation: Pick<Reformulation, 'origine' | 'modele' | 'date'>,
+): string {
+  if (reformulation.origine === 'preparee') {
+    return "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients";
+  }
+  const source = libelleSource({
+    origine: 'llm_valide',
+    modele: reformulation.modele,
+    date: reformulation.date,
+  });
+  return `${source} · à relire avant de choisir les clients`;
+}

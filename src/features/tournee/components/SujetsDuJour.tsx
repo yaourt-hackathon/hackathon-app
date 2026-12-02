@@ -15,12 +15,18 @@ import {
   formaterJour,
   formaterJourMois,
 } from '@/features/tournee/format';
-import { libelleStatut, libelleType } from '@/features/tournee/libelles';
+import {
+  libelleSource,
+  libelleStatut,
+  libelleType,
+} from '@/features/tournee/libelles';
+import type { Reformulation } from '@/features/tournee/reformulation/preparees';
 import { evenementsQuery } from '@/features/tournee/queries';
 
 type Sujet = EvenementDetecte & {
   accroche: string | null;
   ingredients: string[];
+  redaction: Pick<Reformulation, 'origine' | 'modele' | 'date'> | null;
 };
 
 // Stories 1 et 2, écran « Accueil — sujets du jour » de la maquette v6
@@ -31,6 +37,21 @@ export function SujetsDuJour() {
   return (
     <Volet>
       <EnTete
+        // Seulement si l'IA a une réponse prévue (ADR 0012)
+        aDroite={
+          data.phrasesSaisie.length > 0 && (
+            <Link
+              to="/saisir-un-sujet"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'sm',
+                className: 'ml-auto',
+              })}
+            >
+              + Saisir un sujet
+            </Link>
+          )
+        }
         titre={formaterJour(data.date_maj)}
         sousTitre={`${compterAccorde(
           data.evenements.length,
@@ -115,6 +136,7 @@ function AucunSujet({
 }
 
 function SujetPrincipal({ sujet }: { sujet: Sujet }) {
+  const parIa = sujet.redaction?.origine === 'llm';
   return (
     <article
       aria-labelledby="sujet-principal"
@@ -129,7 +151,9 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
       </div>
       <p className="text-sm leading-[21px]">
         {sujet.accroche ?? sujet.resume}{' '}
-        {sujet.nb_produits_probables > 0 &&
+        {/* L'accroche de l'IA donne déjà ses chiffres */}
+        {!parIa &&
+          sujet.nb_produits_probables > 0 &&
           `${compter(sujet.nb_produits_probables, 'produit')} de vos clients ${
             sujet.nb_produits_probables > 1 ? 'sont' : 'est'
           } probablement concerné${sujet.nb_produits_probables > 1 ? 's' : ''}.`}
@@ -150,7 +174,13 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
           </ul>
           {/* Ce qui est simulé se dit, en démo comme sur l'API data */}
           <p className="text-xs text-muted">
-            Accroche et ingrédients préparés par l'équipe, pas par l'IA
+            {parIa && sujet.redaction
+              ? `Accroche et ingrédients : ${libelleSource({
+                  origine: 'llm_valide',
+                  modele: sujet.redaction.modele,
+                  date: sujet.redaction.date,
+                }).replace(/^R/, 'r')}`
+              : "Accroche et ingrédients préparés par l'équipe, pas par l'IA"}
           </p>
         </div>
       )}

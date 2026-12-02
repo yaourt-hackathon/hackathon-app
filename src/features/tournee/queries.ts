@@ -3,6 +3,10 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from '@/lib/zod';
 import {
+  corriger,
+  saisirSujet,
+} from '@/features/tournee/echanges/echanges.server';
+import {
   lireReformulation,
   lireTournee,
   listerEvenements,
@@ -28,6 +32,28 @@ const getReformulation = createServerFn({ method: 'GET' })
     if (reformulation === undefined) throw notFound();
     return reformulation;
   });
+
+// Une phrase tapée par le commercial : bornée, elle ne sert qu'à chercher une
+// réponse prévue (rien n'est généré, rien n'est enregistré)
+const zEntree = z.string().trim().min(1).max(500);
+
+const postCorrection = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({ evenementId: z.string().min(1).max(40), entree: zEntree }),
+  )
+  .handler(({ data }) => corriger(data.evenementId, data.entree));
+
+const postSaisie = createServerFn({ method: 'POST' })
+  .validator(z.object({ entree: zEntree }))
+  .handler(({ data }) => saisirSujet(data.entree));
+
+/** « Corriger » ce que l'IA a compris d'un sujet. */
+export const envoyerCorrection = (evenementId: string, entree: string) =>
+  postCorrection({ data: { evenementId, entree } });
+
+/** « Saisir un sujet » : une actualité tapée par le commercial. */
+export const envoyerSaisie = (entree: string) =>
+  postSaisie({ data: { entree } });
 
 export const evenementsQuery = () =>
   queryOptions({

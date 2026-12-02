@@ -1,7 +1,9 @@
-import { Chip, ExternalLinkIcon } from '@heroui/react';
+import { Button, Chip, ExternalLinkIcon } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { CorrectionSujet } from '@/features/tournee/components/CorrectionSujet';
 import { Pastille } from '@/components/Pastille';
 import { PiedDonnees } from '@/features/tournee/components/PiedDonnees';
 import {
@@ -17,7 +19,7 @@ import {
 } from '@/features/tournee/components/Volet';
 import { compter, compterAccorde } from '@/features/tournee/format';
 import {
-  libelleOrigineReformulation,
+  libelleReformulation,
   libelleStatut,
 } from '@/features/tournee/libelles';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
@@ -27,9 +29,12 @@ import { chiffresTournee } from '@/features/tournee/tournee';
 // et trouvé ; le commercial relit, puis choisit les clients à appeler.
 export function SujetCreuse({ evenementId }: { evenementId: string }) {
   const { data: tournee } = useSuspenseQuery(tourneeQuery(evenementId));
-  const { data: reformulation } = useSuspenseQuery(
-    reformulationQuery(evenementId),
-  );
+  const {
+    data: { reformulation, phrasesCorrection },
+  } = useSuspenseQuery(reformulationQuery(evenementId));
+  const [correction, setCorrection] = useState(false);
+  // « Corriger » n'apparaît que si l'IA a une réponse prévue (ADR 0012)
+  const peutCorriger = phrasesCorrection.length > 0;
   const { evenement } = tournee;
   const chiffres = chiffresTournee(tournee.appels);
 
@@ -70,7 +75,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
                         } clients, dont ${chiffres.plus_touche.nb_produits} chez ${chiffres.plus_touche.nom}.`}
                 </p>
               </Section>
-              {reformulation && (
+              {reformulation?.pourquoiMaintenant && (
                 <Section titre="Pourquoi appeler maintenant">
                   <p>{reformulation.pourquoiMaintenant}</p>
                 </Section>
@@ -139,8 +144,18 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         {/* L'outil prépare, le commercial valide chaque sortie (docs/produit.md) */}
         {reformulation && (
           <p className="text-xs text-muted">
-            {libelleOrigineReformulation[reformulation.origine]}
+            {libelleReformulation(reformulation)}
           </p>
+        )}
+        {correction && (
+          <CorrectionSujet
+            // Un autre sujet repart d'un champ vide
+            key={evenementId}
+            evenementId={evenementId}
+            compris={reformulation?.texte ?? null}
+            phrases={phrasesCorrection}
+            onFermer={() => setCorrection(false)}
+          />
         )}
         <PiedDonnees
           mode={tournee.mode}
@@ -148,11 +163,20 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
           crmFictif={tournee.crm_fictif}
         />
       </Contenu>
-      {/* « Corriger » (discuter du sujet avec l'IA) viendra plus tard : Could */}
       <Actions>
-        <Link to="/" className={buttonVariants({ variant: 'ghost' })}>
-          Retour aux événements
-        </Link>
+        {peutCorriger ? (
+          <Button
+            variant="secondary"
+            isDisabled={correction}
+            onPress={() => setCorrection(true)}
+          >
+            Corriger
+          </Button>
+        ) : (
+          <Link to="/" className={buttonVariants({ variant: 'ghost' })}>
+            Retour aux événements
+          </Link>
+        )}
         {/* Sans client, pas de bouton mort : l'écran dit pourquoi */}
         {chiffres.nb_clients > 0 ? (
           <Link
@@ -160,7 +184,9 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             params={{ evenementId }}
             className={buttonVariants({ variant: 'primary' })}
           >
-            Choisir les clients
+            {peutCorriger
+              ? 'Compris, choisir les clients'
+              : 'Choisir les clients'}
           </Link>
         ) : (
           <p className="text-[13px] text-muted">

@@ -60,12 +60,14 @@ const confianceApi = (n: number) =>
   n < 10 ? 'faible' : n < 20 ? 'moyenne' : 'bonne';
 
 describe('scénario de démo', () => {
-  it("garde EVT-001 de l'API, ajoute des événements DEMO-xx fictifs", () => {
+  // Mêmes ids que l'API data (lavande EVT-003, rose EVT-004), pour que chaque
+  // texte se retrouve dans les deux modes ; ici, ils restent inventés
+  it("garde EVT-001 de l'API, invente les autres sous les ids de l'API", () => {
     const ids = evenements.map((e) => e.evenement_id);
     expect(ids).toContain('EVT-001');
     expect(ids.length).toBeGreaterThanOrEqual(3);
     for (const e of evenements.filter((e) => e.evenement_id !== 'EVT-001')) {
-      expect(e.evenement_id).toMatch(/^DEMO-\d{2}$/);
+      expect(['EVT-003', 'EVT-004']).toContain(e.evenement_id);
       expect(e.statut_validation).toBe('test');
     }
   });
@@ -185,8 +187,8 @@ describe('scénario de démo', () => {
   });
 
   it("retrouve un id sans tenir compte de la casse, comme l'API", async () => {
-    expect((await sourceDemo.appels('demo-01'))?.evenement.evenement_id).toBe(
-      'DEMO-01',
+    expect((await sourceDemo.appels('evt-003'))?.evenement.evenement_id).toBe(
+      'EVT-003',
     );
     expect((await sourceDemo.compte('cpt-001'))?.compte_id).toBe('CPT-001');
   });

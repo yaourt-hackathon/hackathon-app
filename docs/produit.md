@@ -43,30 +43,35 @@ Le parcours du KAM, dans l'ordre. Les six stories **Must** forment la démo ; l'
 
 - Dans l'app, les six Must, sous la forme du volet de la [maquette v6](https://www.figma.com/design/Wn4wWNsf8bvSYNAlKy5qXk/Maquette?node-id=86-1193). Le volet fait 640 px, comme s'il était ouvert à côté de Pegasus. Il fait la hauteur de l'écran et la page ne défile jamais : seul son contenu défile.
   - `/` « Sujets du jour » : le sujet principal (échéance la plus proche), puis les autres (stories 1 et 2).
+  - `/saisir-un-sujet` « Saisir un sujet » (Should) : le commercial tape une actualité ; l'IA en fait une fiche, puis pose une question de précision dont chaque réponse ouvre un sujet.
   - `/evenements/$evenementId` « Sujet », en onglets (story 3) :
     - L'essentiel : ce qui change, chez vos clients, pourquoi appeler maintenant ;
     - Ce que l'IA a lu : la source, et ce qu'elle a cherché ;
     - À vérifier.
+
+    « Corriger » (Could) : le commercial dit à l'IA ce qu'elle a mal compris ; elle reformule, avec les chiffres avant et après, et le sujet corrigé a sa propre tournée.
+
   - `/evenements/$evenementId/clients` « Choisir les clients » : le commercial coche ceux qu'il appelle (story 4).
   - `/evenements/$evenementId/appels` « Liste d'appels » : les clients choisis, classés (story 5). Le choix est dans l'URL (`?clients=`).
   - `/evenements/$evenementId/appels/$compteId` « Fiche d'appel » : la phrase d'appel, puis trois onglets (story 6) :
     - les arguments sourcés, avec la liste d'ingrédients de l'étiquette en démo ;
     - les relances ;
     - pourquoi ce client.
-- Should faits : copier la phrase d'appel, ouvrir la source, modifier le fait ou la question (pour cet appel, rien n'est enregistré).
-- En plus, simulés et dits à l'écran : « Marquer comme appelé » et son compteur, perdus au rechargement ou en quittant le sujet.
+- Should faits : saisir soi-même un événement, copier la phrase d'appel, ouvrir la source, modifier le fait ou la question (pour cet appel, rien n'est enregistré).
+- Could fait : « Corriger », creuser l'événement en discutant avec l'outil.
+- Les échanges avec l'IA ne répondent qu'aux phrases prévues pour la démo, que l'écran propose ; leurs réponses sont écrites à l'avance et relues, toute autre phrase reçoit « Pas de réponse prévue » ([ADR 0012](adr/0012-echanges-ia-phrases-prevues.md)). Ils n'existent qu'avec l'API data.
+- En plus, simulés et dits à l'écran : « Marquer comme appelé » et son compteur, perdus au rechargement ou en quittant le sujet ; puis, tous les appels passés, « Ce sujet valait-il vos appels ? » dans le pied de la liste (#62) : une seule mesure, la pertinence du sujet, sans champ libre, et rien n'est enregistré.
 - Ce qui est simulé se dit :
   - sur toutes les pages, un bandeau discret, « Démo · les réponses de l'IA sont pré-calculées », mène à `/a-propos` : ce qui est réel, ce qui est simulé, pourquoi, et le lien du dépôt ;
-  - sous la phrase d'appel, sa source : écrite par le code, préparée par l'équipe, ou rédigée par l'IA et relue. Quand l'API data dira le modèle et la date d'un texte de l'IA : « Réponse pré-calculée · modèle · date · relue par une personne ».
+  - sous chaque texte, sa source : écrite par le code, préparée par l'équipe, ou « Réponse pré-calculée · modèle · jour · relue par une personne ».
 - Reste à faire :
-  - saisir soi-même un événement ;
-  - « Corriger » (discuter du sujet avec l'IA), masqué pour l'instant ;
+  - répondre à une phrase libre, ce qui demande un modèle en direct (ADR 0010) ;
   - « Relancer » la veille, absent puisque la veille est préparée à la main.
-- Données : un scénario de démo embarqué (`DATA_SOURCE=demo`, par défaut) ou l'API data (`DATA_SOURCE=api`), au choix ([ADR 0008](adr/0008-source-de-donnees-commutable.md)). Le scénario reprend `EVT-001` de l'API telle qu'au commit data `05991a7` et ajoute deux événements fictifs, `DEMO-01` (lavande) et `DEMO-02` (rose).
+- Données : un scénario de démo embarqué (`DATA_SOURCE=demo`, par défaut) ou l'API data (`DATA_SOURCE=api`), au choix ([ADR 0008](adr/0008-source-de-donnees-commutable.md)). Le scénario reprend `EVT-001` de l'API telle qu'au commit data `05991a7` et invente deux événements sous les ids de l'API, `EVT-003` (lavande) et `EVT-004` (rose). La prod lit l'API data.
 - Hors du parcours : `/marques` (marques par urgence) et `/marques/$id` (produits, niveau, substances, source), sur les allergènes UE 2023/1545. Ces pages lisent toujours l'API, à jour : l'accueil n'y renvoie qu'en mode `api`, pour ne pas contredire le scénario figé.
-- Dans l'API data v0.4.0, lancée par `compose.yaml` : les routes du tableau ci-dessus, copiées dans `openapi/data-api.json`.
+- Dans l'API data v0.6.0, lancée par `compose.yaml` : les routes du tableau ci-dessus, `/evenements/{evenement_id}/textes` (le « Compris : … » de l'IA) et `/echanges` (ses réponses aux phrases prévues), copiées dans `openapi/data-api.json`. L'accueil ne montre que les événements `a_l_accueil` : EVT-005 (lavande fine) et EVT-006 (rose de Damas) ne s'ouvrent qu'en répondant à l'IA.
 - Ordre actuel des appels, calculé par l'API pour **un** événement : `score` = 5 × produits « probable » (10 au plus) + 2 × « possible » (10 au plus) + 30 × part de « probable ».
-- Manquant : une reformulation produite par l'IA (l'app montre un texte préparé par l'équipe) et toute recherche à partir de critères saisis. L'API est en lecture seule et ses événements sont calculés à l'avance, donc la tournée qui se recompose devant le jury n'a pas d'API derrière elle aujourd'hui.
+- Limite : l'API est en lecture seule et ses événements sont calculés à l'avance. La tournée qui se recompose après « Corriger » est celle d'un événement affiné, calculé et relu avant la démo, pas une recherche lancée devant le jury.
 
 ## Questions ouvertes
 

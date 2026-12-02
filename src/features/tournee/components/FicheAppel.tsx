@@ -40,9 +40,9 @@ export function FicheAppel({
   clients: string | undefined;
 }) {
   const { data: tournee } = useSuspenseQuery(tourneeQuery(evenementId));
-  const { data: reformulation } = useSuspenseQuery(
-    reformulationQuery(evenementId),
-  );
+  const {
+    data: { reformulation },
+  } = useSuspenseQuery(reformulationQuery(evenementId));
   const { passes, basculer } = useAppelsPasses();
   // Le loader de la route a déjà répondu 404 à un client absent
   const appel = trouverAppel(tournee.appels, compteId) as AppelClient;
@@ -54,7 +54,11 @@ export function FicheAppel({
   const position = liste.indexOf(appel) + 1;
   const suivant = liste[position];
   const argumentsSources = argumentsAppel(appel, reformulation);
-  const relances = reformulation?.pourRelancer ?? [];
+  // Les relances écrites pour ce client, sinon celles du sujet
+  const relances =
+    appel.relances.length > 0
+      ? appel.relances
+      : (reformulation?.pourRelancer ?? []);
   const totalTouches = chiffresTournee(tournee.appels).nb_produits_touches;
   const touches = appel.nb_probable + appel.nb_possible;
   const source = tournee.evenement.source_url;
@@ -167,6 +171,9 @@ export function FicheAppel({
           </Onglet>
           <Onglet id="pourquoi">
             <ul className="flex flex-col divide-y divide-border text-sm leading-[21px]">
+              {appel.pourquoi_client && (
+                <li className="py-2.5 first:pt-0">{appel.pourquoi_client}</li>
+              )}
               <li className="py-2.5 first:pt-0">{appel.raison_classement}</li>
               {appel.produits === null ? (
                 <li className="py-2.5 text-muted">
