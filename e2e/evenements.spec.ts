@@ -13,7 +13,8 @@ test("les sujets du jour, l'échéance la plus proche d'abord", async ({
   await expect(
     page.getByText(/sujets? repérés? pour vos clients/),
   ).toBeVisible();
-  await expect(page.getByText(/^Veille (préparée|de l'API)/)).toBeVisible();
+  // La veille est simulée dans les deux modes, et l'écran le dit (Product#9)
+  await expect(page.getByText(/^Veille simulée, /)).toBeVisible();
   // Le mode affiché est celui que la sonde annonce
   await expect(
     page.getByText(mode === 'demo' ? 'Données de démo' : 'API data', {
@@ -24,6 +25,10 @@ test("les sujets du jour, l'échéance la plus proche d'abord", async ({
   const principal = page.getByRole('article');
   await expect(principal).toContainText(/produits? touchés?/);
   await expect(principal).toContainText(/clients? concernés?/);
+  // Sa source, sa date de publication et son échéance (Product#9)
+  await expect(principal).toContainText(
+    /, publié le \d{2}\/\d{2}\/\d{4} · (échéance|sans échéance)/,
+  );
   await expect(
     principal.getByText(/^(Fait réel|Événement fictif)$/),
   ).toBeVisible();
