@@ -63,8 +63,8 @@ export function ListeAppels({
             <Alert.Content>
               <Alert.Title>Tous les appels de la liste sont passés</Alert.Title>
               <Alert.Description>
-                Marqués dans cet onglet seulement : rien n'est écrit dans
-                Pegasus, et la marque s'efface en fermant l'onglet.
+                Marqués dans cet onglet seulement : la marque s'efface en
+                fermant l'onglet.
               </Alert.Description>
               <Link
                 to="/"

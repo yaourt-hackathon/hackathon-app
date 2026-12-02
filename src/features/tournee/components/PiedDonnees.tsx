@@ -18,7 +18,7 @@ export function PiedDonnees({
       <Pastille {...libelleMode[mode]} />
       <span>
         Données du {formaterDate(dateMaj)}
-        {crmFictif && ', CRM fictif'}. Rien n'est écrit dans Pegasus.
+        {crmFictif && ', CRM fictif'}.
       </span>
     </footer>
   );
