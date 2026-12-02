@@ -16,7 +16,7 @@ test('démo : sans réponse prévue, ni « Corriger » ni « Saisir un sujet »'
   );
   await page.goto('/evenements/EVT-003', { waitUntil: 'networkidle' });
   await expect(
-    page.getByRole('link', { name: 'Choisir les clients' }),
+    page.getByRole('link', { name: 'Rechercher les clients' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Corriger' })).toHaveCount(0);
 });
@@ -97,7 +97,7 @@ test.describe('API data', () => {
       page.getByRole('heading', { level: 1, name: /Rose de Damas/ }),
     ).toBeVisible();
     // Le sujet choisi a sa tournée
-    await page.getByRole('link', { name: /choisir les clients/i }).click();
+    await page.getByRole('link', { name: /rechercher les clients/i }).click();
     await expect(page).toHaveURL(/\/evenements\/EVT-006\/clients/);
   });
 

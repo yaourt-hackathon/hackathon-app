@@ -3,6 +3,7 @@ import {
   argumentsAppel,
   decouperIngredients,
   ingredientsEnCause,
+  dernierEchange,
   raisonCourte,
   separerSource,
   surligner,
@@ -79,6 +80,8 @@ const complet = (
     nb_possible: produits?.filter((p) => p.niveau === 'possible').length ?? 0,
     produits,
     etiquette,
+    dernier_contact: null,
+    objet_dernier_contact: null,
   }) as AppelClient;
 
 describe('raisonCourte', () => {
@@ -97,6 +100,14 @@ describe('raisonCourte', () => {
   it('dit « un seul produit », et pas de superlatif sans comparaison', () => {
     expect(raisonCourte(seul, tournee)).toBe('Un seul produit touché');
     expect(raisonCourte(second, [second])).toBe('3 produits touchés');
+  });
+
+  it('dit combien sont probables quand la phrase en cite moins (#20)', () => {
+    // Comme Cattier : la phrase cite 6 produits probables, la liste 10 touchés
+    const mixte = { ...second, nb_probable: 1, nb_possible: 2 };
+    expect(raisonCourte(mixte, [mixte])).toBe(
+      '3 produits touchés, dont 1 probable',
+    );
   });
 });
 
@@ -191,6 +202,41 @@ describe('separerSource', () => {
   });
 });
 
+describe('dernierEchange', () => {
+  it('dit la date et l’objet du dernier échange, si connus', () => {
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: 'brief gamme visage bio',
+        pourquoi_client: null,
+      }),
+    ).toBe('Dernier échange le 21/10/2026 : brief gamme visage bio.');
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: null,
+        pourquoi_client: null,
+      }),
+    ).toBe('Dernier échange le 21/10/2026.');
+    expect(
+      dernierEchange({
+        dernier_contact: null,
+        objet_dernier_contact: 'x',
+        pourquoi_client: null,
+      }),
+    ).toBeNull();
+    // Le texte de l'IA le dit déjà : pas de doublon
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: 'brief',
+        pourquoi_client:
+          'Le dernier échange date du 21/10/2026, pour un brief.',
+      }),
+    ).toBeNull();
+  });
+});
+
 describe('argumentsAppel', () => {
   const reformulation = {
     motifs: ['lavandula'],
@@ -217,6 +263,17 @@ describe('argumentsAppel', () => {
       ['La récolte baisse.', 'Veille'],
     ]);
     expect(args[0]?.ingredients?.map((i) => i.enAvant)).toEqual([false, true]);
+  });
+
+  it('dit combien des autres produits sont probables (#20)', () => {
+    const appel = complet(1, [
+      produit('Savon', ['lavande']),
+      produit('Crème', ['lavande']),
+      produit('Brume', [], ['linalool']),
+    ]);
+    expect(argumentsAppel(appel, null)[1]?.texte).toBe(
+      '2 autres produits de sa gamme sont touchés, dont 1 probable : « Crème » et « Brume ».',
+    );
   });
 
   it("n'a que les arguments de l'événement sans produits connus", () => {

@@ -5,6 +5,7 @@ import {
   libelleSource,
   libelleStatut,
   libelleType,
+  resumeAVerifier,
 } from '@/features/tournee/libelles';
 
 describe('libelleType', () => {
@@ -83,7 +84,7 @@ describe('libelleReformulation', () => {
     expect(
       libelleReformulation({ origine: 'preparee', modele: null, date: null }),
     ).toBe(
-      "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients",
+      "Préparé par l'équipe, pas par l'IA : à relire avant de lancer la recherche",
     );
   });
 
@@ -95,7 +96,7 @@ describe('libelleReformulation', () => {
         date: '2026-12-01',
       }),
     ).toBe(
-      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de choisir les clients',
+      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de lancer la recherche',
     );
   });
 
@@ -103,7 +104,25 @@ describe('libelleReformulation', () => {
     expect(
       libelleReformulation({ origine: 'llm', modele: null, date: null }),
     ).toBe(
-      "Rédigé par l'IA et relu par une personne · à relire avant de choisir les clients",
+      "Rédigé par l'IA et relu par une personne · à relire avant de lancer la recherche",
     );
+  });
+});
+
+describe('resumeAVerifier', () => {
+  it('garde la première phrase', () => {
+    expect(
+      resumeAVerifier(
+        "L'étiquette ne dit pas l'origine. Le lavandin est compté à part.",
+      ),
+    ).toBe("L'étiquette ne dit pas l'origine.");
+    expect(resumeAVerifier('  Tout :  à vérifier  ')).toBe('Tout : à vérifier');
+    expect(resumeAVerifier('')).toBe('');
+  });
+
+  it('coupe une phrase trop longue', () => {
+    const resume = resumeAVerifier(`${'a'.repeat(200)}.`);
+    expect(resume).toHaveLength(140);
+    expect(resume.endsWith('…')).toBe(true);
   });
 });

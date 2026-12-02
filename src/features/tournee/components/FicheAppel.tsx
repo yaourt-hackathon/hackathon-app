@@ -9,6 +9,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   argumentsAppel,
+  dernierEchange,
   ingredientsEnCause,
   trouverAppel,
 } from '@/features/tournee/appel';
@@ -27,6 +28,7 @@ import {
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { appelsChoisis } from '@/features/tournee/selection';
 import { chiffresTournee, type AppelClient } from '@/features/tournee/tournee';
+import { dontProbables, produitsTouches } from '@/features/tournee/comptage';
 
 // Story 6 ★, écran « Fiche d'appel en onglets » de la maquette v6 : la phrase
 // d'accroche, puis de quoi tenir l'échange
@@ -60,7 +62,7 @@ export function FicheAppel({
       ? appel.relances
       : (reformulation?.pourRelancer ?? []);
   const totalTouches = chiffresTournee(tournee.appels).nb_produits_touches;
-  const touches = appel.nb_probable + appel.nb_possible;
+  const touches = produitsTouches(appel);
   const source = tournee.evenement.source_url;
 
   return (
@@ -183,8 +185,8 @@ export function FicheAppel({
               ) : (
                 <li className="flex items-center gap-3 py-2.5">
                   <span className="flex-1">
-                    {touches} des {totalTouches} produits repérés sont les
-                    siens.
+                    {touches} des {totalTouches} produits touchés sont les siens
+                    {dontProbables(touches, appel.nb_probable)}.
                   </span>
                   {appel.produits.length > 0 && (
                     <Chip color="accent" variant="soft" size="sm">
@@ -192,6 +194,9 @@ export function FicheAppel({
                     </Chip>
                   )}
                 </li>
+              )}
+              {dernierEchange(appel) && (
+                <li className="py-2.5">{dernierEchange(appel)}</li>
               )}
               <li className="py-2.5">
                 Suivi par {appel.commercial ?? 'un commercial inconnu'}.

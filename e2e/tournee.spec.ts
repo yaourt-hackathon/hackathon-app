@@ -14,7 +14,7 @@ test('le sujet en onglets, le choix des clients, puis les appels classés 1…n'
     await expect(page.getByRole('heading', { name: section })).toBeVisible();
   }
   await expect(
-    page.getByText(/à relire avant de choisir les clients/),
+    page.getByText(/à relire avant de lancer la recherche/),
   ).toBeVisible();
   await sansMotInterdit(page);
   await page.getByRole('tab', { name: "Ce que l'IA a lu" }).click();
@@ -29,7 +29,7 @@ test('le sujet en onglets, le choix des clients, puis les appels classés 1…n'
   ).toBeVisible();
   await sansMotInterdit(page);
 
-  await page.getByRole('link', { name: 'Choisir les clients' }).click();
+  await page.getByRole('link', { name: 'Rechercher les clients' }).click();
   await expect(page).toHaveURL(/\/evenements\/EVT-001\/clients$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     /^\d+ clients? concernés?$/,
