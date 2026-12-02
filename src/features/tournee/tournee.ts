@@ -75,8 +75,11 @@ export function construireTournee(
           ?.produits ?? null;
       const tries =
         produits &&
-        [...produits].sort(
-          (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
+        citeEnTete(
+          [...produits].sort(
+            (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
+          ),
+          appel.fait,
         );
       return {
         rang: appel.rang,
@@ -111,6 +114,40 @@ export function construireTournee(
     evenement: sansComptes(liste.evenement),
     appels,
   };
+}
+
+const sansAccents = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Met en tête le produit que cite la phrase d'appel, pour que l'étiquette
+ * montrée soit la sienne : l'IA choisit le produit à citer avec sa propre
+ * règle, l'API classe les produits avec une autre. Le nom le plus long trouvé
+ * dans la phrase gagne (« Savon » ne passe pas devant « Savon Extra Doux ») ;
+ * sans produit cité, l'ordre ne change pas.
+ */
+export function citeEnTete<T extends { nom: string }>(
+  produits: readonly T[],
+  phrase: string,
+): T[] {
+  const texte = sansAccents(phrase);
+  // Les noms d'Open Beauty Facts finissent souvent par « - 75 ML - Marque »
+  const nom = (p: T) => sansAccents(p.nom.split(' - ')[0] ?? '');
+  let cite = -1;
+  produits.forEach((p, i) => {
+    const n = nom(p);
+    const meilleur = cite === -1 ? '' : nom(produits[cite] as T);
+    if (n.length >= 6 && texte.includes(n) && n.length > meilleur.length) {
+      cite = i;
+    }
+  });
+  if (cite <= 0) return [...produits];
+  return [produits[cite] as T, ...produits.filter((_, i) => i !== cite)];
 }
 
 /** Le premier produit de chaque appel : celui dont on montre l'étiquette. */
