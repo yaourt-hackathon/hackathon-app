@@ -29,8 +29,14 @@ export async function listerEvenements() {
       );
       return {
         ...e,
-        accroche: reformulation?.accroche ?? null,
+        accroche: reformulation?.accroche || null,
         ingredients: reformulation?.ingredients ?? [],
+        // Qui a écrit l'accroche : l'écran le dit dessous
+        redaction: reformulation && {
+          origine: reformulation.origine,
+          modele: reformulation.modele,
+          date: reformulation.date,
+        },
       };
     }),
   );
