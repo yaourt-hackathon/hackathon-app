@@ -1,7 +1,9 @@
-import { Chip, ExternalLinkIcon } from '@heroui/react';
+import { Button, Chip, ExternalLinkIcon } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { CorrectionSujet } from '@/features/tournee/components/CorrectionSujet';
 import { Pastille } from '@/components/Pastille';
 import { PiedDonnees } from '@/features/tournee/components/PiedDonnees';
 import {
@@ -20,7 +22,11 @@ import {
   libelleReformulation,
   libelleStatut,
 } from '@/features/tournee/libelles';
-import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
+import {
+  phrasesSujetQuery,
+  reformulationQuery,
+  tourneeQuery,
+} from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
 
 // Story 3, écran « Sujet » de la maquette v6 : l'outil dit ce qu'il a compris
@@ -30,6 +36,10 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
   const { data: reformulation } = useSuspenseQuery(
     reformulationQuery(evenementId),
   );
+  const { data: phrases } = useSuspenseQuery(phrasesSujetQuery(evenementId));
+  const [correction, setCorrection] = useState(false);
+  // « Corriger » n'apparaît que si l'IA a une réponse prévue (ADR 0010)
+  const peutCorriger = phrases.correction.length > 0;
   const { evenement } = tournee;
   const chiffres = chiffresTournee(tournee.appels);
 
@@ -142,17 +152,36 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             {libelleReformulation(reformulation)}
           </p>
         )}
+        {correction && (
+          <CorrectionSujet
+            // Un autre sujet repart d'un champ vide
+            key={evenementId}
+            evenementId={evenementId}
+            compris={reformulation?.texte ?? null}
+            phrases={phrases.correction}
+            onFermer={() => setCorrection(false)}
+          />
+        )}
         <PiedDonnees
           mode={tournee.mode}
           dateMaj={tournee.date_maj}
           crmFictif={tournee.crm_fictif}
         />
       </Contenu>
-      {/* « Corriger » (discuter du sujet avec l'IA) viendra plus tard : Could */}
       <Actions>
-        <Link to="/" className={buttonVariants({ variant: 'ghost' })}>
-          Retour aux événements
-        </Link>
+        {peutCorriger ? (
+          <Button
+            variant="secondary"
+            isDisabled={correction}
+            onPress={() => setCorrection(true)}
+          >
+            Corriger
+          </Button>
+        ) : (
+          <Link to="/" className={buttonVariants({ variant: 'ghost' })}>
+            Retour aux événements
+          </Link>
+        )}
         {/* Sans client, pas de bouton mort : l'écran dit pourquoi */}
         {chiffres.nb_clients > 0 ? (
           <Link
@@ -160,7 +189,9 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             params={{ evenementId }}
             className={buttonVariants({ variant: 'primary' })}
           >
-            Choisir les clients
+            {peutCorriger
+              ? 'Compris, choisir les clients'
+              : 'Choisir les clients'}
           </Link>
         ) : (
           <p className="text-[13px] text-muted">

@@ -21,7 +21,10 @@ import {
   libelleType,
 } from '@/features/tournee/libelles';
 import type { Reformulation } from '@/features/tournee/reformulation/preparees';
-import { evenementsQuery } from '@/features/tournee/queries';
+import {
+  evenementsQuery,
+  phrasesSaisieQuery,
+} from '@/features/tournee/queries';
 
 type Sujet = EvenementDetecte & {
   accroche: string | null;
@@ -32,11 +35,27 @@ type Sujet = EvenementDetecte & {
 // Stories 1 et 2, écran « Accueil — sujets du jour » de la maquette v6
 export function SujetsDuJour() {
   const { data, isFetching, refetch } = useSuspenseQuery(evenementsQuery());
+  const { data: phrasesSaisie } = useSuspenseQuery(phrasesSaisieQuery());
   const [principal, ...autres] = data.evenements;
 
   return (
     <Volet>
       <EnTete
+        // Seulement si l'IA a une réponse prévue (ADR 0010)
+        aDroite={
+          phrasesSaisie.length > 0 && (
+            <Link
+              to="/saisir-un-sujet"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'sm',
+                className: 'ml-auto',
+              })}
+            >
+              + Saisir un sujet
+            </Link>
+          )
+        }
         titre={formaterJour(data.date_maj)}
         sousTitre={`${compterAccorde(
           data.evenements.length,
