@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AProposRouteImport } from './routes/a-propos'
+import { Route as SaisirUnSujetRouteImport } from './routes/saisir-un-sujet'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as EvenementsEvenementIdRouteRouteImport } from './routes/evenements/$evenementId/route'
 import { Route as MarquesIndexRouteImport } from './routes/marques/index'
@@ -22,6 +24,16 @@ import { Route as EvenementsEvenementIdAppelsCompteIdRouteImport } from './route
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaisirUnSujetRoute = SaisirUnSujetRouteImport.update({
+  id: '/saisir-un-sujet',
+  path: '/saisir-un-sujet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -72,6 +84,8 @@ const EvenementsEvenementIdAppelsCompteIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/saisir-un-sujet': typeof SaisirUnSujetRoute
   '/evenements/$evenementId': typeof EvenementsEvenementIdRouteRouteWithChildren
   '/api/health': typeof ApiHealthRoute
   '/marques/$id': typeof MarquesIdRoute
@@ -83,6 +97,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/saisir-un-sujet': typeof SaisirUnSujetRoute
   '/api/health': typeof ApiHealthRoute
   '/marques/$id': typeof MarquesIdRoute
   '/marques': typeof MarquesIndexRoute
@@ -94,6 +110,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/saisir-un-sujet': typeof SaisirUnSujetRoute
   '/evenements/$evenementId': typeof EvenementsEvenementIdRouteRouteWithChildren
   '/api/health': typeof ApiHealthRoute
   '/marques/$id': typeof MarquesIdRoute
@@ -107,6 +125,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/a-propos'
+    | '/saisir-un-sujet'
     | '/evenements/$evenementId'
     | '/api/health'
     | '/marques/$id'
@@ -118,6 +138,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/a-propos'
+    | '/saisir-un-sujet'
     | '/api/health'
     | '/marques/$id'
     | '/marques'
@@ -128,6 +150,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/a-propos'
+    | '/saisir-un-sujet'
     | '/evenements/$evenementId'
     | '/api/health'
     | '/marques/$id'
@@ -140,6 +164,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AProposRoute: typeof AProposRoute
+  SaisirUnSujetRoute: typeof SaisirUnSujetRoute
   EvenementsEvenementIdRouteRoute: typeof EvenementsEvenementIdRouteRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
   MarquesIdRoute: typeof MarquesIdRoute
@@ -153,6 +179,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saisir-un-sujet': {
+      id: '/saisir-un-sujet'
+      path: '/saisir-un-sujet'
+      fullPath: '/saisir-un-sujet'
+      preLoaderRoute: typeof SaisirUnSujetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -238,6 +278,8 @@ const EvenementsEvenementIdRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AProposRoute: AProposRoute,
+  SaisirUnSujetRoute: SaisirUnSujetRoute,
   EvenementsEvenementIdRouteRoute: EvenementsEvenementIdRouteRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
   MarquesIdRoute: MarquesIdRoute,
@@ -248,10 +290,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

@@ -45,7 +45,8 @@ export interface Veille {
 }
 
 /**
- * Compte les clients sur `clients` : `nb_comptes_a_appeler` de l'API inclut
+ * Les sujets de l'accueil, sans ceux qu'on n'atteint que par un échange avec
+ * l'IA (`a_l_accueil` faux). Compte les clients sur `clients` : `nb_comptes_a_appeler` de l'API inclut
  * les prospects, que l'app ne montre pas (docs/produit.md). `appels[i]` est la
  * liste d'appels de `liste.evenements[i]`, `null` si l'API ne la connaît pas.
  */
@@ -53,10 +54,13 @@ export function resumerVeille(
   liste: ListeEvenements,
   appels: readonly (ListeAppels | null)[],
 ): Veille {
-  const evenements = liste.evenements.map((e, i) => ({
-    ...sansComptes(e),
-    ...chiffres(appels[i]?.clients ?? []),
-  }));
+  // Un événement qu'on n'ouvre qu'en répondant à l'IA (Corriger, question de
+  // précision) n'est pas un sujet du jour : absent du champ, il l'est
+  const evenements = liste.evenements.flatMap((e, i) =>
+    e.a_l_accueil === false
+      ? []
+      : [{ ...sansComptes(e), ...chiffres(appels[i]?.clients ?? []) }],
+  );
   return {
     date_maj: liste.date_maj,
     crm_fictif: appels.some((a) => a?.crm_fictif === true),

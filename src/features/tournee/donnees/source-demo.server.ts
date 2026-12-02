@@ -143,4 +143,17 @@ export const sourceDemo: SourceDonnees = {
     Promise.resolve(structuredClone(appels(evenementId))),
   compte: (compteId) => Promise.resolve(structuredClone(compte(compteId))),
   etiquettes: (codes) => Promise.resolve(etiquettes(codes)),
+  // Le scénario n'a ni texte de l'IA ni phrase prévue : l'app garde ses
+  // textes préparés, et les boutons d'échange ne s'affichent pas
+  textesEvenement: (evenementId) =>
+    Promise.resolve(
+      appels(evenementId) === null
+        ? null
+        : {
+            evenement_id: evenementId.toUpperCase(),
+            origine_textes: 'aucun',
+            phrases_prevues: [],
+          },
+    ),
+  echange: () => Promise.resolve(null),
 };

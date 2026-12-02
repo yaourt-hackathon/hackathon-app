@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   compter,
+  compterAccorde,
   formaterDate,
+  formaterDateAbregee,
   formaterDateCourte,
   formaterEcheance,
   formaterJour,
@@ -21,6 +23,17 @@ describe('formaterDate', () => {
   it('laisse une date illisible telle quelle', () => {
     expect(formaterDate('bientôt')).toBe('bientôt');
     expect(formaterDate('2026-13-45')).toBe('2026-13-45');
+  });
+});
+
+describe('formaterDateAbregee', () => {
+  it('abrège le mois, sans décaler le jour', () => {
+    expect(formaterDateAbregee('2026-11-12')).toBe('12 nov. 2026');
+    expect(formaterDateAbregee('2026-07-01')).toBe('1 juil. 2026');
+  });
+
+  it('laisse une date illisible telle quelle', () => {
+    expect(formaterDateAbregee('2026-13-45')).toBe('2026-13-45');
   });
 });
 
@@ -46,5 +59,15 @@ describe('compter', () => {
     [3, '3 clients'],
   ])('%i → %s', (nb, texte) => {
     expect(compter(nb, 'client')).toBe(texte);
+  });
+});
+
+describe('compterAccorde', () => {
+  it.each([
+    [0, 'Aucun sujet repéré'],
+    [1, '1 sujet repéré'],
+    [3, '3 sujets repérés'],
+  ])('%i → %s', (nb, texte) => {
+    expect(compterAccorde(nb, 'sujet', 'repéré')).toBe(texte);
   });
 });

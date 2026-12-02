@@ -1,4 +1,4 @@
-import { Chip, IconChevronRight } from '@heroui/react';
+import { Button, Chip, IconChevronRight } from '@heroui/react';
 import { buttonVariants, linkVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -8,32 +8,56 @@ import { Contenu, EnTete, Volet } from '@/features/tournee/components/Volet';
 import type { EvenementDetecte } from '@/features/tournee/evenements';
 import {
   compter,
+  compterAccorde,
   formaterDate,
   formaterDateCourte,
   formaterEcheance,
   formaterJour,
   formaterJourMois,
 } from '@/features/tournee/format';
-import { libelleStatut, libelleType } from '@/features/tournee/libelles';
+import {
+  libelleSource,
+  libelleStatut,
+  libelleType,
+} from '@/features/tournee/libelles';
+import type { Reformulation } from '@/features/tournee/reformulation/preparees';
 import { evenementsQuery } from '@/features/tournee/queries';
 
 type Sujet = EvenementDetecte & {
   accroche: string | null;
   ingredients: string[];
+  redaction: Pick<Reformulation, 'origine' | 'modele' | 'date'> | null;
 };
 
 // Stories 1 et 2, écran « Accueil — sujets du jour » de la maquette v6
 export function SujetsDuJour() {
-  const { data } = useSuspenseQuery(evenementsQuery());
+  const { data, isFetching, refetch } = useSuspenseQuery(evenementsQuery());
   const [principal, ...autres] = data.evenements;
 
   return (
     <Volet>
       <EnTete
+        // Seulement si l'IA a une réponse prévue (ADR 0012)
+        aDroite={
+          data.phrasesSaisie.length > 0 && (
+            <Link
+              to="/saisir-un-sujet"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'sm',
+                className: 'ml-auto',
+              })}
+            >
+              + Saisir un sujet
+            </Link>
+          )
+        }
         titre={formaterJour(data.date_maj)}
-        sousTitre={`${compter(data.evenements.length, 'sujet')} repéré${
-          data.evenements.length > 1 ? 's' : ''
-        } pour vos clients`}
+        sousTitre={`${compterAccorde(
+          data.evenements.length,
+          'sujet',
+          'repéré',
+        )} pour vos clients`}
       >
         {/* Ce qui est simulé se dit à l'écran : la veille est préparée à la main */}
         <p className="flex items-center gap-2 text-xs text-muted">
@@ -48,7 +72,11 @@ export function SujetsDuJour() {
         </p>
       </EnTete>
       <Contenu>
-        {principal && <SujetPrincipal sujet={principal} />}
+        {principal ? (
+          <SujetPrincipal sujet={principal} />
+        ) : (
+          <AucunSujet enCours={isFetching} verifier={() => void refetch()} />
+        )}
         {autres.length > 0 && (
           <AutresSujets sujets={autres} dateMaj={data.date_maj} />
         )}
@@ -75,7 +103,40 @@ export function SujetsDuJour() {
   );
 }
 
+// La veille n'a rien repéré : le dire, et laisser vérifier à nouveau
+function AucunSujet({
+  enCours,
+  verifier,
+}: {
+  enCours: boolean;
+  verifier: () => void;
+}) {
+  return (
+    <section
+      aria-labelledby="aucun-sujet"
+      className="flex shrink-0 flex-col items-start gap-2 rounded-2xl border border-border p-5"
+    >
+      <h2 id="aucun-sujet" className="text-lg leading-6 font-medium">
+        Rien à signaler pour vos clients
+      </h2>
+      <p className="text-sm leading-[21px] text-muted">
+        La veille n'a repéré aucun sujet qui touche les produits de vos clients.
+        Les prochains s'afficheront ici.
+      </p>
+      <Button
+        className="mt-1"
+        variant="secondary"
+        isPending={enCours}
+        onPress={verifier}
+      >
+        Vérifier à nouveau
+      </Button>
+    </section>
+  );
+}
+
 function SujetPrincipal({ sujet }: { sujet: Sujet }) {
+  const parIa = sujet.redaction?.origine === 'llm';
   return (
     <article
       aria-labelledby="sujet-principal"
@@ -90,7 +151,9 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
       </div>
       <p className="text-sm leading-[21px]">
         {sujet.accroche ?? sujet.resume}{' '}
-        {sujet.nb_produits_probables > 0 &&
+        {/* L'accroche de l'IA donne déjà ses chiffres */}
+        {!parIa &&
+          sujet.nb_produits_probables > 0 &&
           `${compter(sujet.nb_produits_probables, 'produit')} de vos clients ${
             sujet.nb_produits_probables > 1 ? 'sont' : 'est'
           } probablement concerné${sujet.nb_produits_probables > 1 ? 's' : ''}.`}
@@ -111,7 +174,13 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
           </ul>
           {/* Ce qui est simulé se dit, en démo comme sur l'API data */}
           <p className="text-xs text-muted">
-            Accroche et ingrédients préparés par l'équipe, en attendant l'IA
+            {parIa && sujet.redaction
+              ? `Accroche et ingrédients : ${libelleSource({
+                  origine: 'llm_valide',
+                  modele: sujet.redaction.modele,
+                  date: sujet.redaction.date,
+                }).replace(/^R/, 'r')}`
+              : "Accroche et ingrédients préparés par l'équipe, pas par l'IA"}
           </p>
         </div>
       )}

@@ -10,6 +10,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ingredientsEnCause, raisonCourte } from '@/features/tournee/appel';
+import { AucunClient } from '@/features/tournee/components/AucunClient';
 import {
   Actions,
   Contenu,
@@ -39,6 +40,9 @@ export function ChoixClients({
   );
   const nb = choisis.length;
   const pluriel = nb > 1 ? 's' : '';
+
+  // Sinon « Tout sélectionner » serait coché sur une liste vide
+  if (appels.length === 0) return <AucunClient evenementId={evenementId} />;
 
   return (
     <Volet>
@@ -115,7 +119,7 @@ export function ChoixClients({
         />
       </Contenu>
       <Actions>
-        <p className="text-[13px] text-muted">
+        <p id="pourquoi-generer" className="text-[13px] text-muted">
           {nb === 0
             ? 'Choisissez au moins un client'
             : `${compter(nb, 'appel')} ${nb > 1 ? 'seront préparés' : 'sera préparé'}`}
@@ -130,7 +134,12 @@ export function ChoixClients({
             Générer la liste d'appels
           </Link>
         ) : (
-          <Button variant="primary" isDisabled>
+          // Désactivé, il dit pourquoi : le texte d'à côté le décrit
+          <Button
+            variant="primary"
+            isDisabled
+            aria-describedby="pourquoi-generer"
+          >
             Générer la liste d'appels
           </Button>
         )}

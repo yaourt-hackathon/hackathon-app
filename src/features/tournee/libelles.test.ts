@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   libelleMode,
-  libelleOrigine,
+  libelleReformulation,
+  libelleSource,
   libelleStatut,
   libelleType,
 } from '@/features/tournee/libelles';
@@ -31,9 +32,78 @@ describe('libelleMode', () => {
   });
 });
 
-describe('libelleOrigine', () => {
+describe('libelleSource', () => {
   it("dit qui a écrit le texte, l'IA seulement si une personne l'a relu", () => {
-    expect(libelleOrigine.preparee).toBe("Texte préparé par l'équipe");
-    expect(libelleOrigine.llm_valide).toContain('relu par une personne');
+    expect(libelleSource({ origine: 'preparee' })).toBe(
+      "Texte préparé par l'équipe, pas par l'IA",
+    );
+    expect(libelleSource({ origine: 'gabarit' })).toBe(
+      'Texte écrit par le code à partir des chiffres',
+    );
+    expect(libelleSource({ origine: 'llm_valide' })).toBe(
+      "Rédigé par l'IA et relu par une personne",
+    );
+  });
+
+  it("dit le modèle et le jour d'une réponse de l'IA", () => {
+    expect(
+      libelleSource({
+        origine: 'llm_valide',
+        modele: 'llama3.2:3b',
+        date: '2026-11-12',
+      }),
+    ).toBe(
+      'Réponse pré-calculée · llama3.2:3b · 12 nov. 2026 · relue par une personne',
+    );
+  });
+
+  it("se contente de ce qu'on sait : le modèle ou le jour", () => {
+    expect(
+      libelleSource({ origine: 'llm_valide', modele: 'llama3.2:3b' }),
+    ).toBe('Réponse pré-calculée · llama3.2:3b · relue par une personne');
+    expect(
+      libelleSource({ origine: 'llm_valide', modele: ' ', date: '2026-11-12' }),
+    ).toBe('Réponse pré-calculée · 12 nov. 2026 · relue par une personne');
+    expect(
+      libelleSource({ origine: 'llm_valide', modele: null, date: null }),
+    ).toBe("Rédigé par l'IA et relu par une personne");
+  });
+
+  it("n'attribue pas à un modèle un texte écrit par le code ou l'équipe", () => {
+    for (const origine of ['gabarit', 'preparee'] as const) {
+      expect(
+        libelleSource({ origine, modele: 'llama3.2:3b', date: '2026-11-12' }),
+      ).not.toMatch(/llama|pré-calculée|nov\./);
+    }
+  });
+});
+
+describe('libelleReformulation', () => {
+  it("dit qu'un texte préparé par l'équipe ne vient pas de l'IA", () => {
+    expect(
+      libelleReformulation({ origine: 'preparee', modele: null, date: null }),
+    ).toBe(
+      "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients",
+    );
+  });
+
+  it("nomme le modèle et le jour d'un texte de l'IA, relu", () => {
+    expect(
+      libelleReformulation({
+        origine: 'llm',
+        modele: 'qwen2.5:7b',
+        date: '2026-12-01',
+      }),
+    ).toBe(
+      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de choisir les clients',
+    );
+  });
+
+  it("sans modèle ni jour, dit seulement que l'IA l'a écrit et qu'il est relu", () => {
+    expect(
+      libelleReformulation({ origine: 'llm', modele: null, date: null }),
+    ).toBe(
+      "Rédigé par l'IA et relu par une personne · à relire avant de choisir les clients",
+    );
   });
 });

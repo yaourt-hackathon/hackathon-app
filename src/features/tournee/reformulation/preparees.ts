@@ -30,14 +30,31 @@ export interface Reformulation {
   arguments: Argument[];
   /** Questions pour relancer l'échange. */
   pourRelancer: string[];
-  /** Qui a écrit le texte : l'équipe aujourd'hui, l'API ou un LLM demain. */
-  origine: 'preparee' | 'api' | 'llm';
+  /**
+   * Qui a écrit le texte : l'équipe (`preparee`) ou l'IA, à l'avance, relu par
+   * une personne (`llm`, servi par l'API data, ADR 0010).
+   */
+  origine: 'preparee' | 'llm';
+  /** Modèle qui a écrit le texte (`llm`), si la source le dit. */
+  modele: string | null;
+  /** Jour où il l'a écrit (AAAA-MM-JJ), si la source le dit. */
+  date: string | null;
 }
+
+/** Un texte préparé par l'équipe, pour un événement. */
+export type Preparee = Omit<Reformulation, 'origine' | 'modele' | 'date'> & {
+  /**
+   * Écrit pour l'événement inventé du scénario de démo : il ne vaut pas pour
+   * l'événement réel de même id que sert l'API data.
+   */
+  fictif: boolean;
+};
 
 const VEILLE_FICTIVE = 'Veille fictive (équipe Yaourt)';
 
-export const preparees: Record<string, Omit<Reformulation, 'origine'>> = {
+export const preparees: Record<string, Preparee> = {
   'EVT-001': {
+    fictif: false,
     texte:
       'Compris : produits qui listent un des allergènes de parfum ajoutés par le règlement (UE) 2023/1545',
     // Les huiles essentielles que l'API data repère pour EVT-001 (ses faits
@@ -88,6 +105,7 @@ export const preparees: Record<string, Omit<Reformulation, 'origine'>> = {
     ],
   },
   'EVT-002': {
+    fictif: true,
     texte: 'Compris : produits qui listent de la bergamote',
     ingredients: ['Citrus Aurantium Bergamia Peel Oil'],
     motifs: ['bergamia oil', 'bergamot oil'],
@@ -101,7 +119,8 @@ export const preparees: Record<string, Omit<Reformulation, 'origine'>> = {
     arguments: [],
     pourRelancer: ['Avez-vous des produits aux agrumes en préparation ?'],
   },
-  'DEMO-01': {
+  'EVT-003': {
+    fictif: true,
     texte: 'Compris : produits contenant de la lavande naturelle',
     ingredients: [
       'Lavandula Angustifolia Oil',
@@ -130,7 +149,8 @@ export const preparees: Record<string, Omit<Reformulation, 'origine'>> = {
       'Avez-vous une marge de stock sur vos produits à la lavande ?',
     ],
   },
-  'DEMO-02': {
+  'EVT-004': {
+    fictif: true,
     texte: 'Compris : produits à la rose, face à la nouvelle gamme',
     ingredients: [
       'Rosa Damascena Flower Water',

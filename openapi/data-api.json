@@ -3,7 +3,7 @@
   "info": {
     "title": "API Note de tête",
     "description": "Équipe 7 · Yaourt — d'un événement à une liste d'appels de clients et de prospects. Les comptes, leur statut et les ventes sont fictifs : ils s'inspirent de Pegasus, le CRM des commerciaux, et d'un export d'ERP, sans décrire aucune relation réelle. Données réelles Open Beauty Facts. Liste d'allergènes provisoire, à vérifier sur EUR-Lex. On parle d'« exposition probable », jamais de « non-conformité ».",
-    "version": "0.4.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {
@@ -231,6 +231,127 @@
           }
         }
       }
+    },
+    "/evenements/{evenement_id}/textes": {
+      "get": {
+        "tags": ["Échanges avec l'IA"],
+        "summary": "Textes Evenement",
+        "description": "La reformulation de l'événement (« Compris : … »), écrite à l'avance par le LLM local et relue.\nDonne aussi les phrases que le commercial peut taper sur cet événement.",
+        "operationId": "textes_evenement_evenements__evenement_id__textes_get",
+        "parameters": [
+          {
+            "name": "evenement_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Evenement Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TextesEvenement" }
+              }
+            }
+          },
+          "404": {
+            "description": "Événement inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Données absentes : lancer le pipeline",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/echanges": {
+      "get": {
+        "tags": ["Échanges avec l'IA"],
+        "summary": "Echange",
+        "description": "La réponse à une phrase du commercial : Corriger, Saisir un sujet ou question de précision.\nSeules les phrases prévues ont une réponse, écrite à l'avance et relue : rien n'est généré pendant la démo.",
+        "operationId": "echange_echanges_get",
+        "parameters": [
+          {
+            "name": "evenement_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": ["EVT-003"],
+              "title": "Evenement Id"
+            }
+          },
+          {
+            "name": "type_texte",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": ["correction", "evenement", "question_precision"],
+              "type": "string",
+              "examples": ["correction"],
+              "title": "Type Texte"
+            }
+          },
+          {
+            "name": "entree",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "La phrase tapée ; majuscules, espaces et point final ne comptent pas",
+              "examples": [
+                "Regarde seulement la lavande fine, pas le lavandin."
+              ],
+              "title": "Entree"
+            },
+            "description": "La phrase tapée ; majuscules, espaces et point final ne comptent pas"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Echange" }
+              }
+            }
+          },
+          "404": {
+            "description": "Phrase non prévue, ou pas encore relue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErreurEchange" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -280,11 +401,38 @@
             "description": "Arguments rédigés par le LLM local et relus. Vide tant qu'aucun n'est validé",
             "default": ""
           },
+          "relances": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Relances",
+            "description": "2 questions pour relancer l'échange, écrites par le LLM local et relues. Vide tant qu'elles ne sont pas validées. Clients seulement",
+            "default": []
+          },
+          "pourquoi_client": {
+            "type": "string",
+            "title": "Pourquoi Client",
+            "description": "Pourquoi appeler ce client aujourd'hui (relation et chiffres), écrit par le LLM local et relu. Vide tant qu'il n'est pas validé. Clients seulement",
+            "default": ""
+          },
           "origine_textes": {
             "type": "string",
             "enum": ["gabarit", "llm_valide"],
             "title": "Origine Textes",
             "description": "Origine du champ « fait ». gabarit : écrit par le code. llm_valide : écrit par le LLM local et relu par une personne. La question peut avoir une autre origine"
+          },
+          "modele_textes": {
+            "type": "string",
+            "title": "Modele Textes",
+            "description": "Modèle qui a écrit le fait. Vide si gabarit",
+            "default": "",
+            "examples": ["llama3.2:3b"]
+          },
+          "date_textes": {
+            "type": "string",
+            "title": "Date Textes",
+            "description": "Date où le fait a été écrit par le modèle. Vide si gabarit",
+            "default": "",
+            "examples": ["2026-12-01"]
           },
           "nb_produits_analyses": {
             "type": "integer",
@@ -339,6 +487,19 @@
             "examples": ["KAM-01"]
           },
           "dernier_contact": { "type": "string", "title": "Dernier Contact" },
+          "objet_dernier_contact": {
+            "type": "string",
+            "title": "Objet Dernier Contact",
+            "description": "Objet du dernier échange (fictif)",
+            "default": "",
+            "examples": ["brief gamme visage bio"]
+          },
+          "potentiel": {
+            "type": "string",
+            "title": "Potentiel",
+            "description": "A, B ou C. Fictif. Pour un prospect, vide pour un client",
+            "default": ""
+          },
           "marques": {
             "items": { "type": "string" },
             "type": "array",
@@ -389,6 +550,80 @@
         ],
         "title": "Compte"
       },
+      "Echange": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "description": "L'événement où l'échange commence",
+            "examples": ["EVT-003"]
+          },
+          "type_texte": {
+            "type": "string",
+            "enum": ["correction", "evenement", "question_precision"],
+            "title": "Type Texte"
+          },
+          "entree": {
+            "type": "string",
+            "title": "Entree",
+            "description": "La phrase reconnue"
+          },
+          "evenement_cible": {
+            "type": "string",
+            "title": "Evenement Cible",
+            "description": "L'événement à ouvrir ensuite. Vide pour une question : la cible dépend de la réponse",
+            "default": ""
+          },
+          "modele_textes": { "type": "string", "title": "Modele Textes" },
+          "date_textes": { "type": "string", "title": "Date Textes" },
+          "compris": {
+            "type": "string",
+            "title": "Compris",
+            "description": "correction : la nouvelle reformulation",
+            "default": ""
+          },
+          "ce_qui_change": {
+            "type": "string",
+            "title": "Ce Qui Change",
+            "description": "correction : ce qui change, avec les chiffres avant et après",
+            "default": ""
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre",
+            "description": "evenement : le titre de la fiche",
+            "default": ""
+          },
+          "resume": {
+            "type": "string",
+            "title": "Resume",
+            "description": "evenement : le résumé, d'après la source",
+            "default": ""
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "question_precision : la question posée au commercial",
+            "default": ""
+          },
+          "reponses": {
+            "items": { "$ref": "#/components/schemas/Reponse" },
+            "type": "array",
+            "title": "Reponses",
+            "description": "question_precision : les réponses prévues",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "type_texte",
+          "entree",
+          "modele_textes",
+          "date_textes"
+        ],
+        "title": "Echange"
+      },
       "Erreur": {
         "properties": {
           "detail": {
@@ -400,6 +635,23 @@
         "type": "object",
         "required": ["detail"],
         "title": "Erreur"
+      },
+      "ErreurEchange": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "examples": ["Phrase non prévue pour la démonstration"]
+          },
+          "phrases_prevues": {
+            "items": { "$ref": "#/components/schemas/PhrasePrevue" },
+            "type": "array",
+            "title": "Phrases Prevues"
+          }
+        },
+        "type": "object",
+        "required": ["detail", "phrases_prevues"],
+        "title": "ErreurEchange"
       },
       "Evenement": {
         "properties": {
@@ -438,6 +690,12 @@
             "title": "Nb Comptes A Appeler",
             "description": "Comptes présents dans la liste d'appels",
             "default": 0
+          },
+          "a_l_accueil": {
+            "type": "boolean",
+            "title": "A L Accueil",
+            "description": "Faux pour un événement qu'on n'atteint que par un échange (Corriger, question de précision) : ne pas le montrer à l'accueil",
+            "default": true
           }
         },
         "type": "object",
@@ -506,8 +764,33 @@
             "description": "Origine du champ « fait »",
             "default": "gabarit"
           },
+          "modele_textes": {
+            "type": "string",
+            "title": "Modele Textes",
+            "description": "Modèle qui a écrit le fait. Vide si gabarit",
+            "default": ""
+          },
+          "date_textes": {
+            "type": "string",
+            "title": "Date Textes",
+            "description": "Date où le fait a été écrit par le modèle. Vide si gabarit",
+            "default": ""
+          },
           "fait": { "type": "string", "title": "Fait" },
           "question": { "type": "string", "title": "Question" },
+          "relances": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Relances",
+            "description": "Comme dans la liste d'appels",
+            "default": []
+          },
+          "pourquoi_client": {
+            "type": "string",
+            "title": "Pourquoi Client",
+            "description": "Comme dans la liste d'appels",
+            "default": ""
+          },
           "produits": {
             "items": { "$ref": "#/components/schemas/ProduitTouche" },
             "type": "array",
@@ -666,6 +949,23 @@
         "required": ["id", "marque", "nb_produits", "nb_probable", "urgence"],
         "title": "MarqueResume"
       },
+      "PhrasePrevue": {
+        "properties": {
+          "type_texte": {
+            "type": "string",
+            "enum": ["correction", "evenement", "question_precision"],
+            "title": "Type Texte"
+          },
+          "entree": {
+            "type": "string",
+            "title": "Entree",
+            "description": "La phrase à taper, telle qu'on l'a prévue"
+          }
+        },
+        "type": "object",
+        "required": ["type_texte", "entree"],
+        "title": "PhrasePrevue"
+      },
       "Produit": {
         "properties": {
           "code_barre": {
@@ -774,6 +1074,68 @@
         ],
         "title": "ProduitTouche"
       },
+      "Reformulation": {
+        "properties": {
+          "compris": {
+            "type": "string",
+            "title": "Compris",
+            "description": "Commence par « Compris : »",
+            "examples": [
+              "Compris : on cherche les produits qui listent de l'huile de lavande ou de lavandin."
+            ]
+          },
+          "accroche": {
+            "type": "string",
+            "title": "Accroche",
+            "description": "Une phrase pour l'accueil",
+            "default": ""
+          },
+          "ce_qui_change": {
+            "type": "string",
+            "title": "Ce Qui Change",
+            "default": ""
+          },
+          "pourquoi_maintenant": {
+            "type": "string",
+            "title": "Pourquoi Maintenant",
+            "default": ""
+          },
+          "a_verifier": {
+            "type": "string",
+            "title": "A Verifier",
+            "description": "Ce que les étiquettes ne disent pas",
+            "default": ""
+          },
+          "ingredients": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Ingredients",
+            "description": "Ingrédients que le code cherche vraiment, lus sur des étiquettes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": ["compris"],
+        "title": "Reformulation"
+      },
+      "Reponse": {
+        "properties": {
+          "libelle": {
+            "type": "string",
+            "title": "Libelle",
+            "examples": ["Seulement la rose de Damas"]
+          },
+          "evenement_cible": {
+            "type": "string",
+            "title": "Evenement Cible",
+            "description": "L'événement à ouvrir si le commercial choisit cette réponse",
+            "examples": ["EVT-006"]
+          }
+        },
+        "type": "object",
+        "required": ["libelle", "evenement_cible"],
+        "title": "Reponse"
+      },
       "Sante": {
         "properties": {
           "status": { "type": "string", "title": "Status", "examples": ["ok"] },
@@ -822,6 +1184,43 @@
           "statut_liste_allergenes"
         ],
         "title": "Source"
+      },
+      "TextesEvenement": {
+        "properties": {
+          "evenement_id": { "type": "string", "title": "Evenement Id" },
+          "origine_textes": {
+            "type": "string",
+            "enum": ["llm_valide", "aucun"],
+            "title": "Origine Textes",
+            "description": "aucun : rien de relu, l'app garde son texte"
+          },
+          "modele_textes": {
+            "type": "string",
+            "title": "Modele Textes",
+            "default": ""
+          },
+          "date_textes": {
+            "type": "string",
+            "title": "Date Textes",
+            "default": ""
+          },
+          "reformulation": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/Reformulation" },
+              { "type": "null" }
+            ]
+          },
+          "phrases_prevues": {
+            "items": { "$ref": "#/components/schemas/PhrasePrevue" },
+            "type": "array",
+            "title": "Phrases Prevues",
+            "description": "Ce que le commercial peut taper ou choisir sur cet événement",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": ["evenement_id", "origine_textes"],
+        "title": "TextesEvenement"
       },
       "ValidationError": {
         "properties": {

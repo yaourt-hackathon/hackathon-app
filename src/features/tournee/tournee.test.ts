@@ -169,6 +169,41 @@ describe('construireTournee', () => {
     expect(
       construireTournee('demo', l, [compte('C1')]).appels[0]?.origine_textes,
     ).toBe('preparee');
+    // Ni modèle ni date tant que la source ne les dit pas
+    expect(construireTournee('api', l, [compte('C1')]).appels[0]).toMatchObject(
+      { modele_textes: null, date_textes: null },
+    );
+  });
+
+  it("reprend le modèle, le jour, les relances et le « pourquoi » de l'IA", () => {
+    const ia: Appel = {
+      ...appel('C1', 1),
+      origine_textes: 'llm_valide',
+      modele_textes: 'qwen2.5:7b',
+      date_textes: '2026-12-01',
+      relances: ['Qui décide ?', 'Pour quand ?'],
+      pourquoi_client: '71 de ses 231 produits sont touchés.',
+    };
+    expect(
+      construireTournee('api', liste([ia]), [compte('C1')]).appels[0],
+    ).toMatchObject({
+      modele_textes: 'qwen2.5:7b',
+      date_textes: '2026-12-01',
+      relances: ['Qui décide ?', 'Pour quand ?'],
+      pourquoi_client: '71 de ses 231 produits sont touchés.',
+    });
+    // Champs vides (gabarit) ou absents (API d'avant la v0.6.0)
+    expect(
+      construireTournee(
+        'api',
+        liste([{ ...ia, modele_textes: '', pourquoi_client: ' ' }]),
+        [compte('C1')],
+      ).appels[0],
+    ).toMatchObject({ modele_textes: null, pourquoi_client: null });
+    expect(
+      construireTournee('api', liste([appel('C1', 1)]), [compte('C1')])
+        .appels[0],
+    ).toMatchObject({ relances: [], pourquoi_client: null });
   });
 });
 

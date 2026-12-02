@@ -3,6 +3,7 @@ import {
   appelsChoisis,
   basculer,
   parametreClients,
+  selectionIgnoree,
 } from '@/features/tournee/selection';
 import type { AppelClient } from '@/features/tournee/tournee';
 
@@ -21,6 +22,22 @@ describe('appelsChoisis', () => {
   it('prend toute la tournée sans paramètre ou sans id reconnu', () => {
     expect(ids(appelsChoisis(tournee, undefined))).toEqual(ids(tournee));
     expect(ids(appelsChoisis(tournee, 'CPT-999,,'))).toEqual(ids(tournee));
+  });
+});
+
+describe('selectionIgnoree', () => {
+  it('se tait sans paramètre, ou quand un id au moins est reconnu', () => {
+    expect(selectionIgnoree(tournee, undefined)).toBe(false);
+    expect(selectionIgnoree(tournee, 'CPT-999, cpt-002')).toBe(false);
+  });
+
+  it('le dit pour un paramètre vide ou sans aucun id reconnu', () => {
+    expect(selectionIgnoree(tournee, '')).toBe(true);
+    expect(selectionIgnoree(tournee, 'CPT-999,,')).toBe(true);
+  });
+
+  it("se tait quand la tournée n'a aucun client : rien n'est ignoré", () => {
+    expect(selectionIgnoree([], 'CPT-001')).toBe(false);
   });
 });
 

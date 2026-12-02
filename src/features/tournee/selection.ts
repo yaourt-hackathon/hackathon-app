@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import type { AppelClient } from '@/features/tournee/tournee';
 
 /**
@@ -26,6 +26,20 @@ export function appelsChoisis(
   );
   const choisis = appels.filter((a) => ids.has(a.compte_id.toUpperCase()));
   return choisis.length > 0 ? choisis : [...appels];
+}
+
+/**
+ * Vrai quand l'URL demande une sélection (`?clients=`, même vide) dont aucun
+ * id n'est dans la tournée : `appelsChoisis` montre alors tous les clients, et
+ * l'écran doit le dire plutôt que de laisser croire au choix demandé.
+ */
+export function selectionIgnoree(
+  appels: readonly AppelClient[],
+  clients: string | undefined,
+): boolean {
+  if (clients === undefined || appels.length === 0) return false;
+  const ids = new Set(appels.map((a) => a.compte_id.toUpperCase()));
+  return !clients.split(',').some((id) => ids.has(id.trim().toUpperCase()));
 }
 
 /** Le paramètre pour ces ids : absent s'ils couvrent toute la tournée. */
