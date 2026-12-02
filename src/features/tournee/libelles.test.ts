@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   libelleMode,
+  libelleReference,
   libelleReformulation,
   libelleSource,
   libelleStatut,
@@ -124,5 +125,27 @@ describe('resumeAVerifier', () => {
     const resume = resumeAVerifier(`${'a'.repeat(200)}.`);
     expect(resume).toHaveLength(140);
     expect(resume.endsWith('…')).toBe(true);
+  });
+});
+
+describe('libelleReference', () => {
+  it('dit qui a publié la source et quand', () => {
+    expect(
+      libelleReference({
+        source_nom: 'Règlement (UE) 2023/1545',
+        date_publication: '2023-07-27',
+        statut_validation: 'valide',
+      }),
+    ).toBe('Règlement (UE) 2023/1545, publié le 27/07/2023');
+  });
+
+  it('signale une source simulée, et se passe de date absente', () => {
+    expect(
+      libelleReference({
+        source_nom: 'Veille matières',
+        date_publication: '',
+        statut_validation: 'test',
+      }),
+    ).toBe('Source simulée, événement inventé pour la démo : Veille matières');
   });
 });
