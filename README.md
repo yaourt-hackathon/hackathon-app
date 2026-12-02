@@ -32,8 +32,8 @@ Simulé :
 - **Le CRM et les ventes.** Les comptes, leur statut client ou prospect, les commerciaux (`KAM-01`…) et les ventes sont inventés. Ils ne disent rien de la relation réelle entre ces marques et Givaudan. Les entreprises inventées le disent dans leur nom (« fictive »), et leurs produits aussi sont inventés.
 - **En mode démo, les textes** : la reformulation de l'événement (onglets du sujet, accroche, ingrédients cherchés), les arguments et les relances sont préparés par l'équipe, dans [`preparees.ts`](src/features/tournee/reformulation/preparees.ts), comme la phrase d'appel. En mode `api`, l'IA les a écrits et une personne les a relus ; seuls les arguments sur le règlement restent ceux de l'équipe.
 - **La conversation avec l'IA** (« Corriger », « Saisir un sujet », sa question de précision) : l'IA ne répond qu'aux phrases prévues pour la démo, que l'écran propose. Leurs réponses sont écrites à l'avance et relues ; toute autre phrase reçoit « Pas de réponse prévue » ([ADR 0012](docs/adr/0012-echanges-ia-phrases-prevues.md)). Ces boutons n'existent qu'en mode `api`.
-- **« Marquer comme appelé »** et son compteur : gardés dans la page, perdus au rechargement ou en changeant de sujet. Rien n'est écrit dans Pegasus.
-- **La réponse à « Ce sujet valait-il vos appels ? »** : gardée dans la page, jamais enregistrée ; l'écran le dit sous la question.
+- **« Marquer comme appelé »** et son compteur : gardés dans l'onglet du navigateur, même après un rechargement, perdus en le fermant.
+- **La réponse à « Ce sujet valait-il vos appels ? »** : gardée dans l'onglet comme les appels, jamais envoyée ; l'écran le dit sous la question.
 - **Le fait et la question modifiés** : valables pour cet appel, jamais enregistrés.
 
 Réel :

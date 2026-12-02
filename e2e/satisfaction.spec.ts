@@ -108,8 +108,14 @@ test('« Oui » remercie, et la question ne revient pas au retour d’une fiche'
     page.getByRole('button', { name: 'Oui', exact: true }),
   ).toHaveCount(0);
 
-  // Rien n'est enregistré : recharger efface les appels et la réponse
+  // Gardés dans l'onglet : recharger ne perd ni les appels ni la réponse
   await page.reload();
-  await expect(page.getByText(/^0 appel passé sur \d+$/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Merci' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Merci' })).toBeVisible();
+  await expect(page.getByText(/^(\d+) appels? passés? sur \1$/)).toBeVisible();
+
+  // Rien ne quitte l'onglet : un autre onglet repart de zéro
+  const autre = await page.context().newPage();
+  await autre.goto(page.url(), { waitUntil: 'networkidle' });
+  await expect(autre.getByText(/^0 appel passé sur \d+$/)).toBeVisible();
+  await expect(autre.getByRole('heading', { name: 'Merci' })).toHaveCount(0);
 });
