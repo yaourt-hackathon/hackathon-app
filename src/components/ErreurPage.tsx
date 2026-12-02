@@ -1,6 +1,9 @@
 import { Button } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
-import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+import {
+  useQueryClient,
+  useQueryErrorResetBoundary,
+} from '@tanstack/react-query';
 import {
   Link,
   useLocation,
@@ -13,6 +16,7 @@ import { EcranEtat } from '@/components/EcranEtat';
 // Aucune donnée de repli : une panne se dit, elle ne se masque pas (ADR 0008)
 export function ErreurPage({ error }: ErrorComponentProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const queryErrorResetBoundary = useQueryErrorResetBoundary();
   const surAccueil = useLocation({ select: (l) => l.pathname === '/' });
   const [enCours, setEnCours] = useState(false);
@@ -25,6 +29,12 @@ export function ErreurPage({ error }: ErrorComponentProps) {
   async function reessayer() {
     setEnCours(true);
     try {
+      // Tout ce qui n'a pas abouti repart de zéro. Une requête lancée au rendu
+      // serveur en même temps que celle qui a échoué arrive « en cours », sur
+      // une promesse déjà rejetée : sans ça, le loader l'attendrait encore
+      queryClient.removeQueries({
+        predicate: (q) => q.state.status !== 'success',
+      });
       await router.invalidate();
     } finally {
       setEnCours(false);

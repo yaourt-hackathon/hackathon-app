@@ -16,27 +16,6 @@ async function textesDeTous() {
   );
 }
 
-/**
- * Les phrases prévues pour un sujet : « Corriger » ne s'affiche que s'il y en
- * a. `null` : événement inconnu.
- */
-export async function lirePhrasesSujet(evenementId: string) {
-  const textes = await sourceDonnees().textesEvenement(evenementId);
-  if (textes === null) return null;
-  return {
-    correction: phrasesDuType(textes.phrases_prevues ?? [], 'correction'),
-  };
-}
-
-/** Les phrases prévues pour « Saisir un sujet » : vide, pas de bouton. */
-export async function lirePhrasesSaisie(): Promise<string[]> {
-  const textes = await textesDeTous();
-  return phrasesDuType(
-    textes.flatMap((t) => t?.phrases_prevues ?? []),
-    'evenement',
-  );
-}
-
 /** La réponse de l'IA à « Corriger » sur ce sujet. */
 export async function corriger(
   evenementId: string,
@@ -49,8 +28,11 @@ export async function corriger(
     entree,
   });
   if (reponse === null || !reponse.evenement_cible) {
-    const phrases = await lirePhrasesSujet(evenementId);
-    return { prevue: false, phrases: phrases?.correction ?? [] };
+    const textes = await source.textesEvenement(evenementId);
+    return {
+      prevue: false,
+      phrases: phrasesDuType(textes?.phrases_prevues ?? [], 'correction'),
+    };
   }
   return {
     prevue: true,

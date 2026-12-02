@@ -22,24 +22,19 @@ import {
   libelleReformulation,
   libelleStatut,
 } from '@/features/tournee/libelles';
-import {
-  phrasesSujetQuery,
-  reformulationQuery,
-  tourneeQuery,
-} from '@/features/tournee/queries';
+import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
 
 // Story 3, écran « Sujet » de la maquette v6 : l'outil dit ce qu'il a compris
 // et trouvé ; le commercial relit, puis choisit les clients à appeler.
 export function SujetCreuse({ evenementId }: { evenementId: string }) {
   const { data: tournee } = useSuspenseQuery(tourneeQuery(evenementId));
-  const { data: reformulation } = useSuspenseQuery(
-    reformulationQuery(evenementId),
-  );
-  const { data: phrases } = useSuspenseQuery(phrasesSujetQuery(evenementId));
+  const {
+    data: { reformulation, phrasesCorrection },
+  } = useSuspenseQuery(reformulationQuery(evenementId));
   const [correction, setCorrection] = useState(false);
-  // « Corriger » n'apparaît que si l'IA a une réponse prévue (ADR 0010)
-  const peutCorriger = phrases.correction.length > 0;
+  // « Corriger » n'apparaît que si l'IA a une réponse prévue (ADR 0012)
+  const peutCorriger = phrasesCorrection.length > 0;
   const { evenement } = tournee;
   const chiffres = chiffresTournee(tournee.appels);
 
@@ -158,7 +153,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             key={evenementId}
             evenementId={evenementId}
             compris={reformulation?.texte ?? null}
-            phrases={phrases.correction}
+            phrases={phrasesCorrection}
             onFermer={() => setCorrection(false)}
           />
         )}

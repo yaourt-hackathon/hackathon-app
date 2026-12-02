@@ -16,7 +16,7 @@ import {
   Volet,
 } from '@/features/tournee/components/Volet';
 import type { ReponseSaisie } from '@/features/tournee/echanges/echanges';
-import { envoyerSaisie, phrasesSaisieQuery } from '@/features/tournee/queries';
+import { envoyerSaisie, evenementsQuery } from '@/features/tournee/queries';
 
 /**
  * « Saisir un sujet » : le commercial tape une actualité que la veille n'a
@@ -24,7 +24,9 @@ import { envoyerSaisie, phrasesSaisieQuery } from '@/features/tournee/queries';
  * chercher les clients concernés.
  */
 export function SaisieSujet() {
-  const { data: phrases } = useSuspenseQuery(phrasesSaisieQuery());
+  const {
+    data: { phrasesSaisie: phrases },
+  } = useSuspenseQuery(evenementsQuery());
   const [entree, setEntree] = useState('');
   const saisie = useMutation({
     mutationFn: (texte: string) => envoyerSaisie(texte),

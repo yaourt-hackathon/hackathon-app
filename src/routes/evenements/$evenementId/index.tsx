@@ -1,11 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { SujetIntrouvable } from '@/features/tournee/components/Introuvables';
 import { SujetCreuse } from '@/features/tournee/components/SujetCreuse';
-import {
-  phrasesSujetQuery,
-  reformulationQuery,
-  tourneeQuery,
-} from '@/features/tournee/queries';
+import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 
 export const Route = createFileRoute('/evenements/$evenementId/')({
   loader: async ({ context, params }) => {
@@ -13,9 +9,6 @@ export const Route = createFileRoute('/evenements/$evenementId/')({
       context.queryClient.ensureQueryData(tourneeQuery(params.evenementId)),
       context.queryClient.ensureQueryData(
         reformulationQuery(params.evenementId),
-      ),
-      context.queryClient.ensureQueryData(
-        phrasesSujetQuery(params.evenementId),
       ),
     ]);
     return { titre: tournee.evenement.titre };

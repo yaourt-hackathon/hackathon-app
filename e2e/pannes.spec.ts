@@ -52,3 +52,23 @@ test('API, API data arrêtée : erreur, puis « Réessayer » recharge', async (
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(page.getByRole('link', { name: 'Lire le sujet' })).toBeVisible();
 });
+
+// Le sujet charge deux requêtes en parallèle : si l'une échoue au rendu
+// serveur, l'autre arrive « en cours » dans la page, et « Réessayer » doit
+// la relancer au lieu de l'attendre
+test('API, API data arrêtée sur un sujet : « Réessayer » recharge le sujet', async ({
+  page,
+  request,
+}) => {
+  test.skip((await modeDonnees(request)) !== 'api', 'mode api seulement');
+
+  await sansApiData(async () => {
+    await page.goto('/evenements/EVT-001');
+    await expect(
+      page.getByRole('heading', { name: 'Données indisponibles' }),
+    ).toBeVisible();
+  });
+
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByRole('tab', { name: "L'essentiel" })).toBeVisible();
+});

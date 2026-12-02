@@ -4,8 +4,6 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from '@/lib/zod';
 import {
   corriger,
-  lirePhrasesSaisie,
-  lirePhrasesSujet,
   saisirSujet,
 } from '@/features/tournee/echanges/echanges.server';
 import {
@@ -35,18 +33,6 @@ const getReformulation = createServerFn({ method: 'GET' })
     return reformulation;
   });
 
-const getPhrasesSujet = createServerFn({ method: 'GET' })
-  .validator(z.object({ evenementId: z.string().min(1) }))
-  .handler(async ({ data }) => {
-    const phrases = await lirePhrasesSujet(data.evenementId);
-    if (phrases === null) throw notFound();
-    return phrases;
-  });
-
-const getPhrasesSaisie = createServerFn({ method: 'GET' }).handler(() =>
-  lirePhrasesSaisie(),
-);
-
 // Une phrase tapée par le commercial : bornée, elle ne sert qu'à chercher une
 // réponse prévue (rien n'est généré, rien n'est enregistré)
 const zEntree = z.string().trim().min(1).max(500);
@@ -68,18 +54,6 @@ export const envoyerCorrection = (evenementId: string, entree: string) =>
 /** « Saisir un sujet » : une actualité tapée par le commercial. */
 export const envoyerSaisie = (entree: string) =>
   postSaisie({ data: { entree } });
-
-export const phrasesSujetQuery = (evenementId: string) =>
-  queryOptions({
-    queryKey: ['evenement', evenementId, 'phrases'],
-    queryFn: () => getPhrasesSujet({ data: { evenementId } }),
-  });
-
-export const phrasesSaisieQuery = () =>
-  queryOptions({
-    queryKey: ['phrases-saisie'],
-    queryFn: () => getPhrasesSaisie(),
-  });
 
 export const evenementsQuery = () =>
   queryOptions({

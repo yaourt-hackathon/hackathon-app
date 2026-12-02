@@ -38,9 +38,9 @@ function APropos() {
           </Section>
           <Section titre="Simulé">
             <p>
-              Les événements marqués « Événement fictif », les comptes clients
-              et leurs ventes (CRM fictif), les textes préparés par l'équipe à
-              la place de l'IA, et vos actions : rien n'est enregistré.
+              Les comptes clients et leurs ventes (CRM fictif), la conversation
+              avec l'IA, qui ne répond qu'aux phrases prévues, et vos actions :
+              rien n'est enregistré.
             </p>
           </Section>
           <Section titre="Pourquoi">
