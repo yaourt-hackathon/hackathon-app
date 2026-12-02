@@ -11,6 +11,7 @@ import {
   argumentsAppel,
   dernierEchange,
   ingredientsEnCause,
+  suiviPar,
   trouverAppel,
 } from '@/features/tournee/appel';
 import { useAppelsPasses } from '@/features/tournee/components/AppelsPasses';
@@ -198,8 +199,10 @@ export function FicheAppel({
               {dernierEchange(appel) && (
                 <li className="py-2.5">{dernierEchange(appel)}</li>
               )}
-              <li className="py-2.5">
-                Suivi par {appel.commercial ?? 'un commercial inconnu'}.
+              <li
+                className={`py-2.5 ${suiviPar(appel.commercial).autre ? 'font-medium' : ''}`}
+              >
+                {suiviPar(appel.commercial).texte}
               </li>
               <li className="py-2.5 text-muted">
                 Ordre de la liste : le client le plus touché d'abord, en nombre
