@@ -1,6 +1,9 @@
 import type { Libelle } from '@/components/Pastille';
 import type { ModeDonnees } from '@/features/tournee/donnees/source';
-import { formaterDateAbregee } from '@/features/tournee/format';
+import {
+  formaterDateAbregee,
+  formaterDateCourte,
+} from '@/features/tournee/format';
 import type { Reformulation } from '@/features/tournee/reformulation/preparees';
 import type { OrigineTexte } from '@/features/tournee/tournee';
 import type { Evenement } from '@/lib/data-api/generated';
@@ -92,4 +95,23 @@ export function resumeAVerifier(texte: string): string {
   const propre = texte.trim().replace(/\s+/g, ' ');
   const phrase = /^.*?[.!?](?=\s|$)/.exec(propre)?.[0] ?? propre;
   return phrase.length > 140 ? `${phrase.slice(0, 139).trimEnd()}…` : phrase;
+}
+
+/**
+ * Qui a publié la source et quand, à côté de « Ouvrir la source »
+ * (Product#18). La source d'un événement inventé pour la démo le dit.
+ */
+export function libelleReference(
+  evenement: Pick<
+    Evenement,
+    'source_nom' | 'date_publication' | 'statut_validation'
+  >,
+): string {
+  const nom = evenement.source_nom.trim() || 'Source sans nom';
+  const date = evenement.date_publication
+    ? `, publié le ${formaterDateCourte(evenement.date_publication)}`
+    : '';
+  return evenement.statut_validation === 'test'
+    ? `Source simulée, événement inventé pour la démo : ${nom}${date}`
+    : `${nom}${date}`;
 }
