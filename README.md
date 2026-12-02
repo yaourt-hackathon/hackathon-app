@@ -15,7 +15,7 @@ L'app tient dans un volet de 640 px, comme s'il était ouvert à côté de Pegas
 3. **Choisir les clients**. Cocher ceux à appeler (« Tout sélectionner » coche tout), puis « Générer la liste d'appels ». Seuls les clients sont proposés, jamais les prospects.
 4. **Liste d'appels**. Les clients choisis, classés par priorité, avec l'ingrédient en cause. Le compteur dit combien d'appels sont passés. « Modifier la sélection » revient au choix. Cliquer sur un client.
 5. **Fiche d'appel**. En tête, la phrase d'appel : le fait, sa source, puis la question. « Modifier » permet de retoucher le fait et la question pour cet appel, « Rétablir le texte » revient à l'original, « Copier la phrase » la met dans le presse-papiers. Un mot à éviter (« non conforme », « illégal », « interdit ») déclenche un avertissement. Puis trois onglets : « Arguments » (avec la liste d'ingrédients de l'étiquette), « Pour relancer », « Pourquoi ce client ? ».
-6. « Marquer comme appelé », puis « Client suivant ». Au dernier client, « Retour à la liste ».
+6. « Marquer comme appelé », puis « Client suivant ». Au dernier client, « Retour à la liste ». Quand tous les appels sont passés, le pied de la liste demande « Ce sujet valait-il vos appels ? » : « Oui », ou « Pas vraiment » et un motif.
 
 Autre entrée : « + Saisir un sujet », en haut de l'accueil, pour une actualité que la veille n'a pas vue. Choisir la phrase prévue sur la rose de Damas, « Envoyer » : l'IA en fait une fiche, puis demande s'il faut chercher seulement la rose de Damas ou toutes les roses. Chaque réponse ouvre son sujet, et le parcours reprend à l'étape 2.
 
@@ -33,6 +33,7 @@ Simulé :
 - **En mode démo, les textes** : la reformulation de l'événement (onglets du sujet, accroche, ingrédients cherchés), les arguments et les relances sont préparés par l'équipe, dans [`preparees.ts`](src/features/tournee/reformulation/preparees.ts), comme la phrase d'appel. En mode `api`, l'IA les a écrits et une personne les a relus ; seuls les arguments sur le règlement restent ceux de l'équipe.
 - **La conversation avec l'IA** (« Corriger », « Saisir un sujet », sa question de précision) : l'IA ne répond qu'aux phrases prévues pour la démo, que l'écran propose. Leurs réponses sont écrites à l'avance et relues ; toute autre phrase reçoit « Pas de réponse prévue » ([ADR 0012](docs/adr/0012-echanges-ia-phrases-prevues.md)). Ces boutons n'existent qu'en mode `api`.
 - **« Marquer comme appelé »** et son compteur : gardés dans la page, perdus au rechargement ou en changeant de sujet. Rien n'est écrit dans Pegasus.
+- **La réponse à « Ce sujet valait-il vos appels ? »** : gardée dans la page, jamais enregistrée ; l'écran le dit sous la question.
 - **Le fait et la question modifiés** : valables pour cet appel, jamais enregistrés.
 
 Réel :
