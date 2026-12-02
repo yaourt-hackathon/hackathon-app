@@ -7,7 +7,9 @@ import { ingredientsEnCause, raisonCourte } from '@/features/tournee/appel';
 import { useAppelsPasses } from '@/features/tournee/components/AppelsPasses';
 import { AucunClient } from '@/features/tournee/components/AucunClient';
 import { PiedDonnees } from '@/features/tournee/components/PiedDonnees';
+import { QuestionSatisfaction } from '@/features/tournee/components/QuestionSatisfaction';
 import {
+  Actions,
   Contenu,
   EnTete,
   Retour,
@@ -151,6 +153,12 @@ export function ListeAppels({
           crmFictif={tournee.crm_fictif}
         />
       </Contenu>
+      {/* Le pied ne défile pas : la question se voit sans chercher (#62) */}
+      {prochain === undefined && (
+        <Actions>
+          <QuestionSatisfaction />
+        </Actions>
+      )}
     </Volet>
   );
 }
