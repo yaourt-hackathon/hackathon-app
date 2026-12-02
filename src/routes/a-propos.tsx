@@ -38,9 +38,10 @@ function APropos() {
           </Section>
           <Section titre="Simulé">
             <p>
-              Les comptes clients et leurs ventes (CRM fictif), la conversation
-              avec l'IA, qui ne répond qu'aux phrases prévues, et vos actions :
-              rien n'est enregistré.
+              Les comptes clients et leurs ventes (CRM fictif), votre profil
+              (vous êtes KAM-01, sans connexion), la conversation avec l'IA, qui
+              ne répond qu'aux phrases prévues, et vos actions : rien n'est
+              enregistré.
             </p>
           </Section>
           <Section titre="Pourquoi">

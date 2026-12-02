@@ -21,6 +21,34 @@ export function trouverAppel(
 }
 
 /**
+ * Le commercial qui utilise la démo. Il n'y a pas de connexion (hors
+ * périmètre) : on joue KAM-01, et l'écran le dit (« profil de démo »).
+ */
+export const KAM_DEMO = 'KAM-01';
+
+/**
+ * Qui suit ce client, dit du point de vue du commercial (Product#23) : son
+ * client, ou celui d'un collègue à prévenir pour ne pas doublonner.
+ */
+export function suiviPar(
+  commercial: string | null,
+  moi: string = KAM_DEMO,
+): { texte: string; autre: boolean } {
+  if (!commercial)
+    return { texte: 'Suivi par un commercial inconnu.', autre: false };
+  if (commercial.toUpperCase() === moi.toUpperCase()) {
+    return {
+      texte: `Votre client : vous le suivez (${moi}, profil de démo).`,
+      autre: false,
+    };
+  }
+  return {
+    texte: `Suivi par ${commercial}, un autre commercial : prévenez-le avant d'appeler.`,
+    autre: true,
+  };
+}
+
+/**
  * « Dernier échange le 21/10/2026 : brief gamme visage bio. » (Product#23) :
  * savoir si c'est le bon moment d'appeler. `null` sans date connue, ou si le
  * texte « pourquoi ce client » la donne déjà.
