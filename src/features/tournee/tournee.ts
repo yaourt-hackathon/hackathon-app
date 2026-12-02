@@ -28,6 +28,10 @@ export interface AppelClient {
   modele_textes: string | null;
   /** Jour de leur rédaction (AAAA-MM-JJ), `null` si inconnu. */
   date_textes: string | null;
+  /** Questions pour relancer l'échange, écrites pour ce client ; vide sinon. */
+  relances: string[];
+  /** Pourquoi appeler ce client aujourd'hui, `null` si rien n'est relu. */
+  pourquoi_client: string | null;
   nb_produits_analyses: number;
   nb_probable: number;
   nb_possible: number;
@@ -78,10 +82,11 @@ export function construireTournee(
         question: appel.question,
         // En démo, tout texte vient du scénario écrit par l'équipe
         origine_textes: mode === 'demo' ? 'preparee' : appel.origine_textes,
-        // L'API data ne dit pas encore quel modèle a rédigé ses textes, ni
-        // quand : l'écran garde alors le libellé de leur origine
-        modele_textes: null,
-        date_textes: null,
+        // Vides pour un gabarit : l'écran garde le libellé de l'origine
+        modele_textes: appel.modele_textes?.trim() || null,
+        date_textes: appel.date_textes?.trim() || null,
+        relances: appel.relances ?? [],
+        pourquoi_client: appel.pourquoi_client?.trim() || null,
         nb_produits_analyses: appel.nb_produits_analyses,
         nb_probable: appel.nb_probable,
         nb_possible: appel.nb_possible,

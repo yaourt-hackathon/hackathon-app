@@ -22,11 +22,21 @@ export async function listerEvenements() {
   const veille = resumerVeille(liste, appels);
   const evenements = await Promise.all(
     veille.evenements.map(async (e) => {
-      const reformulation = await reformuler(e);
+      const reformulation = reformuler(
+        source.mode,
+        e.evenement_id,
+        await source.textesEvenement(e.evenement_id),
+      );
       return {
         ...e,
-        accroche: reformulation?.accroche ?? null,
+        accroche: reformulation?.accroche || null,
         ingredients: reformulation?.ingredients ?? [],
+        // Qui a écrit l'accroche : l'écran le dit dessous
+        redaction: reformulation && {
+          origine: reformulation.origine,
+          modele: reformulation.modele,
+          date: reformulation.date,
+        },
       };
     }),
   );
@@ -55,7 +65,8 @@ export async function lireTournee(evenementId: string) {
  * `null` : aucune reformulation prête.
  */
 export async function lireReformulation(evenementId: string) {
-  const liste = await sourceDonnees().appels(evenementId);
-  if (liste === null) return undefined;
-  return reformuler(liste.evenement);
+  const source = sourceDonnees();
+  const textes = await source.textesEvenement(evenementId);
+  if (textes === null) return undefined;
+  return reformuler(source.mode, textes.evenement_id, textes);
 }

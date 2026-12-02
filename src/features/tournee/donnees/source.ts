@@ -1,8 +1,14 @@
 import type {
   Compte,
+  Echange,
+  EchangeEchangesGetData,
   ListeAppels,
   ListeEvenements,
+  TextesEvenement,
 } from '@/lib/data-api/generated';
+
+/** Une phrase du commercial : Corriger, Saisir un sujet ou question de précision. */
+export type DemandeEchange = EchangeEchangesGetData['query'];
 
 /** `demo` : scénario embarqué dans l'app. `api` : API data (ADR 0008). */
 export type ModeDonnees = 'demo' | 'api';
@@ -23,4 +29,14 @@ export interface SourceDonnees {
    * encore branchée (#49).
    */
   etiquettes(codes: readonly string[]): Promise<Record<string, string>>;
+  /**
+   * Ce que l'IA a compris de l'événement (« Compris : … »), écrit à l'avance et
+   * relu, et les phrases prévues sur cet événement. `null` : événement inconnu.
+   */
+  textesEvenement(evenementId: string): Promise<TextesEvenement | null>;
+  /**
+   * La réponse de l'IA à une phrase du commercial, écrite à l'avance et relue
+   * (ADR 0010). `null` : phrase non prévue, rien n'est généré à la volée.
+   */
+  echange(demande: DemandeEchange): Promise<Echange | null>;
 }

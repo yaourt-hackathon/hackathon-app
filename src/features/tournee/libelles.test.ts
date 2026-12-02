@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   libelleMode,
-  libelleOrigineReformulation,
+  libelleReformulation,
   libelleSource,
   libelleStatut,
   libelleType,
@@ -78,13 +78,32 @@ describe('libelleSource', () => {
   });
 });
 
-describe('libelleOrigineReformulation', () => {
+describe('libelleReformulation', () => {
   it("dit qu'un texte préparé par l'équipe ne vient pas de l'IA", () => {
-    expect(libelleOrigineReformulation.preparee).toMatch(
-      /^Préparé par l'équipe, pas par l'IA/,
+    expect(
+      libelleReformulation({ origine: 'preparee', modele: null, date: null }),
+    ).toBe(
+      "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients",
     );
-    for (const texte of Object.values(libelleOrigineReformulation)) {
-      expect(texte).toMatch(/à relire avant de choisir les clients$/);
-    }
+  });
+
+  it("nomme le modèle et le jour d'un texte de l'IA, relu", () => {
+    expect(
+      libelleReformulation({
+        origine: 'llm',
+        modele: 'qwen2.5:7b',
+        date: '2026-12-01',
+      }),
+    ).toBe(
+      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de choisir les clients',
+    );
+  });
+
+  it("sans modèle ni jour, dit seulement que l'IA l'a écrit et qu'il est relu", () => {
+    expect(
+      libelleReformulation({ origine: 'llm', modele: null, date: null }),
+    ).toBe(
+      "Rédigé par l'IA et relu par une personne · à relire avant de choisir les clients",
+    );
   });
 });
