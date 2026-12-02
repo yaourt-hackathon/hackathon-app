@@ -4,6 +4,7 @@ import type {
 } from '@/features/tournee/reformulation/preparees';
 import type { AppelClient } from '@/features/tournee/tournee';
 import type { ProduitTouche } from '@/lib/data-api/generated';
+import { dontProbables, produitsTouches } from '@/features/tournee/comptage';
 
 /**
  * L'appel d'un client dans la tournée. `null` pour un compte absent, et donc
@@ -23,8 +24,6 @@ export function texteACopier(fait: string, question: string): string {
   return `${fait.trim()}\n\n${question.trim()}`;
 }
 
-const touches = (a: AppelClient) => a.nb_probable + a.nb_possible;
-
 /**
  * Ce que l'en-tête d'un appel dit en une ligne. « Le plus » se compare aux
  * autres appels de la tournée : le rang suit le score de l'API, qui pèse
@@ -34,11 +33,12 @@ export function raisonCourte(
   appel: AppelClient,
   appels: readonly AppelClient[],
 ): string {
-  const n = touches(appel);
+  const n = produitsTouches(appel);
   if (n === 1) return 'Un seul produit touché';
-  const max = Math.max(...appels.map(touches));
+  const max = Math.max(...appels.map(produitsTouches));
   if (n === max && appels.length > 1) return 'Le plus de produits touchés';
-  return `${n} produits touchés`;
+  // La phrase d'appel cite les probables : le nombre dit ce qu'il compte (#20)
+  return `${n} produits touchés${dontProbables(n, appel.nb_probable)}`;
 }
 
 const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -161,11 +161,15 @@ export function argumentsAppel(
   if (autres.length > 0) {
     const noms = autres.slice(0, 3).map((p) => `« ${p.nom} »`);
     const reste = autres.length - noms.length;
+    const dont = dontProbables(
+      autres.length,
+      autres.filter((p) => p.niveau === 'probable').length,
+    );
     liste.push({
       texte:
         autres.length === 1
           ? `Un autre produit de sa gamme est touché : ${noms[0]}.`
-          : `${autres.length} autres produits de sa gamme sont touchés : ${enListe(
+          : `${autres.length} autres produits de sa gamme sont touchés${dont} : ${enListe(
               reste > 0
                 ? [...noms, `${reste} autre${reste > 1 ? 's' : ''}`]
                 : noms,

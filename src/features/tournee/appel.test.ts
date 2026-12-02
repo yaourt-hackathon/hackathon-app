@@ -98,6 +98,14 @@ describe('raisonCourte', () => {
     expect(raisonCourte(seul, tournee)).toBe('Un seul produit touché');
     expect(raisonCourte(second, [second])).toBe('3 produits touchés');
   });
+
+  it('dit combien sont probables quand la phrase en cite moins (#20)', () => {
+    // Comme Cattier : la phrase cite 6 produits probables, la liste 10 touchés
+    const mixte = { ...second, nb_probable: 1, nb_possible: 2 };
+    expect(raisonCourte(mixte, [mixte])).toBe(
+      '3 produits touchés, dont 1 probable',
+    );
+  });
 });
 
 describe('ingredientsEnCause', () => {
@@ -217,6 +225,17 @@ describe('argumentsAppel', () => {
       ['La récolte baisse.', 'Veille'],
     ]);
     expect(args[0]?.ingredients?.map((i) => i.enAvant)).toEqual([false, true]);
+  });
+
+  it('dit combien des autres produits sont probables (#20)', () => {
+    const appel = complet(1, [
+      produit('Savon', ['lavande']),
+      produit('Crème', ['lavande']),
+      produit('Brume', [], ['linalool']),
+    ]);
+    expect(argumentsAppel(appel, null)[1]?.texte).toBe(
+      '2 autres produits de sa gamme sont touchés, dont 1 probable : « Crème » et « Brume ».',
+    );
   });
 
   it("n'a que les arguments de l'événement sans produits connus", () => {

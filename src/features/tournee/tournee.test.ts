@@ -268,6 +268,7 @@ describe('étiquettes et chiffres', () => {
     expect(chiffresTournee(appels)).toEqual({
       nb_clients: 2,
       nb_produits_touches: 6,
+      nb_produits_probables: 4,
       nb_produits_analyses: 20,
       plus_touche: { nom: 'C2', nb_produits: 4 },
     });

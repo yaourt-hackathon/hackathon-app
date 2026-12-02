@@ -4,6 +4,7 @@ import type {
   ListeAppels,
   ListeEvenements,
 } from '@/lib/data-api/generated';
+import { totalProduits } from '@/features/tournee/comptage';
 
 /** Un événement tel que l'app l'affiche : sans compte mêlant les prospects. */
 export type EvenementAffiche = Omit<Evenement, 'nb_comptes_a_appeler'>;
@@ -87,10 +88,11 @@ const somme = (appels: readonly Appel[], f: (a: Appel) => number) =>
   appels.reduce((total, a) => total + f(a), 0);
 
 function chiffres(clients: readonly Appel[]) {
+  const produits = totalProduits(clients);
   return {
     nb_clients: clients.length,
-    nb_produits_touches: somme(clients, (a) => a.nb_probable + a.nb_possible),
-    nb_produits_probables: somme(clients, (a) => a.nb_probable),
+    nb_produits_touches: produits.touches,
+    nb_produits_probables: produits.probables,
     nb_produits_analyses: somme(clients, (a) => a.nb_produits_analyses),
   };
 }

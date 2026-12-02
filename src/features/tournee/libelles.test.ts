@@ -83,7 +83,7 @@ describe('libelleReformulation', () => {
     expect(
       libelleReformulation({ origine: 'preparee', modele: null, date: null }),
     ).toBe(
-      "Préparé par l'équipe, pas par l'IA : à relire avant de choisir les clients",
+      "Préparé par l'équipe, pas par l'IA : à relire avant de lancer la recherche",
     );
   });
 
@@ -95,7 +95,7 @@ describe('libelleReformulation', () => {
         date: '2026-12-01',
       }),
     ).toBe(
-      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de choisir les clients',
+      'Réponse pré-calculée · qwen2.5:7b · 1 déc. 2026 · relue par une personne · à relire avant de lancer la recherche',
     );
   });
 
@@ -103,7 +103,7 @@ describe('libelleReformulation', () => {
     expect(
       libelleReformulation({ origine: 'llm', modele: null, date: null }),
     ).toBe(
-      "Rédigé par l'IA et relu par une personne · à relire avant de choisir les clients",
+      "Rédigé par l'IA et relu par une personne · à relire avant de lancer la recherche",
     );
   });
 });

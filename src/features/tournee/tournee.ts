@@ -9,6 +9,7 @@ import type {
   ListeAppels,
   ProduitTouche,
 } from '@/lib/data-api/generated';
+import { produitsTouches, totalProduits } from '@/features/tournee/comptage';
 
 /** gabarit et llm_valide viennent de l'API ; preparee : texte du scénario. */
 export type OrigineTexte = Appel['origine_textes'] | 'preparee';
@@ -136,17 +137,20 @@ export function avecEtiquettes(
 
 /** Les chiffres d'un sujet pour « Chez vos clients » : le plus touché d'abord. */
 export function chiffresTournee(appels: readonly AppelClient[]) {
-  const touches = (a: AppelClient) => a.nb_probable + a.nb_possible;
-  const plusTouche = [...appels].sort((a, b) => touches(b) - touches(a))[0];
+  const plusTouche = [...appels].sort(
+    (a, b) => produitsTouches(b) - produitsTouches(a),
+  )[0];
+  const produits = totalProduits(appels);
   return {
     nb_clients: appels.length,
-    nb_produits_touches: appels.reduce((n, a) => n + touches(a), 0),
+    nb_produits_touches: produits.touches,
+    nb_produits_probables: produits.probables,
     nb_produits_analyses: appels.reduce(
       (n, a) => n + a.nb_produits_analyses,
       0,
     ),
     plus_touche: plusTouche
-      ? { nom: plusTouche.nom_compte, nb_produits: touches(plusTouche) }
+      ? { nom: plusTouche.nom_compte, nb_produits: produitsTouches(plusTouche) }
       : null,
   };
 }

@@ -24,6 +24,7 @@ import {
 } from '@/features/tournee/libelles';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
+import { dontProbables } from '@/features/tournee/comptage';
 
 // Story 3, écran « Sujet » de la maquette v6 : l'outil dit ce qu'il a compris
 // et trouvé ; le commercial relit, puis choisit les clients à appeler.
@@ -47,7 +48,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         sousTitre={
           chiffres.nb_clients === 0
             ? 'Aucun produit touché chez vos clients'
-            : `${compterAccorde(chiffres.nb_produits_touches, 'produit', 'touché')} chez ${chiffres.nb_clients} de vos clients`
+            : `${compterAccorde(chiffres.nb_produits_touches, 'produit', 'touché')} chez ${chiffres.nb_clients} de vos clients${dontProbables(chiffres.nb_produits_touches, chiffres.nb_produits_probables)}`
         }
       />
       <Contenu>
@@ -185,8 +186,8 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             className={buttonVariants({ variant: 'primary' })}
           >
             {peutCorriger
-              ? 'Compris, choisir les clients'
-              : 'Choisir les clients'}
+              ? 'Compris, rechercher les clients'
+              : 'Rechercher les clients'}
           </Link>
         ) : (
           <p className="text-[13px] text-muted">
