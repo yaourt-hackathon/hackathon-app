@@ -81,5 +81,5 @@ export function libelleReformulation(
     modele: reformulation.modele,
     date: reformulation.date,
   });
-  return `${source}. À relire avant de choisir les clients`;
+  return `${source} · à relire avant de choisir les clients`;
 }
