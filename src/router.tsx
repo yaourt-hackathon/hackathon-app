@@ -14,6 +14,10 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Le volet ne fait pas défiler la page, mais son contenu : une nouvelle
+    // adresse (le client suivant) le remet en haut, au lieu d'y reporter le
+    // défilement de l'écran précédent
+    scrollToTopSelectors: ['[data-contenu-volet]'],
     defaultPreload: 'intent',
     // Le cache de TanStack Query fait foi, pas celui du router
     defaultPreloadStaleTime: 0,
