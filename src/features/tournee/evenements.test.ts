@@ -91,6 +91,29 @@ describe('resumerVeille', () => {
     ]);
     expect(veille.crm_fictif).toBe(true);
   });
+
+  it("écarte un événement qu'on n'atteint que par un échange avec l'IA", () => {
+    const veille = resumerVeille(
+      {
+        date_maj: '2026-11-12',
+        evenements: [
+          evenement('cache', '2027-01-01'),
+          { ...evenement('affiche', '2028-01-01'), a_l_accueil: true },
+          // Sans le champ (API d'avant la v0.6.0), il reste à l'accueil
+          evenement('ancien', ''),
+        ].map((e) =>
+          e.evenement_id === 'cache' ? { ...e, a_l_accueil: false } : e,
+        ),
+      },
+      [appels(1, 0), appels(2, 0), appels(3, 0)],
+    );
+    expect(
+      veille.evenements.map((e) => [e.evenement_id, e.nb_clients]),
+    ).toEqual([
+      ['affiche', 2],
+      ['ancien', 3],
+    ]);
+  });
 });
 
 describe('trierParEcheance', () => {

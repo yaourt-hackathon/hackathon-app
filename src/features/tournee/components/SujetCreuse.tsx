@@ -17,7 +17,7 @@ import {
 } from '@/features/tournee/components/Volet';
 import { compter, compterAccorde } from '@/features/tournee/format';
 import {
-  libelleOrigineReformulation,
+  libelleReformulation,
   libelleStatut,
 } from '@/features/tournee/libelles';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
@@ -70,7 +70,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
                         } clients, dont ${chiffres.plus_touche.nb_produits} chez ${chiffres.plus_touche.nom}.`}
                 </p>
               </Section>
-              {reformulation && (
+              {reformulation?.pourquoiMaintenant && (
                 <Section titre="Pourquoi appeler maintenant">
                   <p>{reformulation.pourquoiMaintenant}</p>
                 </Section>
@@ -139,7 +139,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         {/* L'outil prépare, le commercial valide chaque sortie (docs/produit.md) */}
         {reformulation && (
           <p className="text-xs text-muted">
-            {libelleOrigineReformulation[reformulation.origine]}
+            {libelleReformulation(reformulation)}
           </p>
         )}
         <PiedDonnees
