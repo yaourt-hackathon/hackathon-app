@@ -35,8 +35,8 @@ export const sourceApi: SourceDonnees = {
       }),
     ),
 
-  // L'API donne l'étiquette dans la fiche compte (`ingredients`) depuis
-  // 7c8433f ; pas encore branchée (#49), l'écran s'en passe
+  // L'API donne l'étiquette avec chaque produit de la fiche compte
+  // (`ingredients`) : construireTournee la lit là, rien à chercher à part
   etiquettes: () => Promise.resolve({}),
 
   textesEvenement: (evenementId) =>
