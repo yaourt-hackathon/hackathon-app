@@ -22,6 +22,7 @@ import {
 } from '@/features/tournee/libelles';
 import type { Reformulation } from '@/features/tournee/reformulation/preparees';
 import { evenementsQuery } from '@/features/tournee/queries';
+import { dontProbables } from '@/features/tournee/comptage';
 
 type Sujet = EvenementDetecte & {
   accroche: string | null;
@@ -190,6 +191,10 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
             {sujet.nb_produits_touches > 1
               ? 'produits touchés'
               : 'produit touché'}
+            {dontProbables(
+              sujet.nb_produits_touches,
+              sujet.nb_produits_probables,
+            )}
             , sur les {sujet.nb_produits_analyses} de vos clients
           </dt>
           <dd className="order-first text-xl font-medium">

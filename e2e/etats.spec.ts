@@ -27,7 +27,7 @@ test('un chargement lent montre le volet en attente, puis le sujet', async ({
     page.getByRole('status').filter({ hasText: 'Chargement des données…' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Choisir les clients' }),
+    page.getByRole('link', { name: 'Rechercher les clients' }),
   ).toBeVisible({ timeout: 10_000 });
 });
 
@@ -48,7 +48,7 @@ test('une erreur de données se dit, sans données inventées, puis « Réessaye
   await page.unroute(serverFn);
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(
-    page.getByRole('link', { name: 'Choisir les clients' }),
+    page.getByRole('link', { name: 'Rechercher les clients' }),
   ).toBeVisible();
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   avecEtiquettes,
+  citeEnTete,
   chiffresTournee,
   construireTournee,
   produitsEnTete,
@@ -207,6 +208,42 @@ describe('construireTournee', () => {
   });
 });
 
+describe('citeEnTete', () => {
+  const p = (nom: string) => ({ nom });
+
+  it('met en tête le produit que cite la phrase', () => {
+    // Fiche Florame, lavande : l'IA cite l'eau florale, l'API classe Relax 1er
+    const produits = [
+      p('Composition Relax'),
+      p('Savon'),
+      p('Eau Florale de Lavande Bio - 200 ml - Florame'),
+    ];
+    expect(
+      citeEnTete(
+        produits,
+        'Votre Eau florale de lavande bio contient de la lavande, un ingrédient visé.',
+      ).map((x) => x.nom),
+    ).toEqual([
+      'Eau Florale de Lavande Bio - 200 ml - Florame',
+      'Composition Relax',
+      'Savon',
+    ]);
+  });
+
+  it('préfère le nom le plus long, et ignore les noms trop courts', () => {
+    const produits = [p('Gel'), p('Savon Doux'), p('Savon Doux Lavande')];
+    expect(
+      citeEnTete(produits, 'Votre Savon Doux Lavande liste…')[0]?.nom,
+    ).toBe('Savon Doux Lavande');
+    expect(citeEnTete(produits, 'Votre Gel liste…')[0]?.nom).toBe('Gel');
+  });
+
+  it('ne change rien sans produit cité', () => {
+    const produits = [p('Composition Relax'), p('Eau Florale')];
+    expect(citeEnTete(produits, 'Cinq de vos six produits…')).toEqual(produits);
+  });
+});
+
 describe('étiquettes et chiffres', () => {
   const tournee = construireTournee(
     'demo',
@@ -268,6 +305,7 @@ describe('étiquettes et chiffres', () => {
     expect(chiffresTournee(appels)).toEqual({
       nb_clients: 2,
       nb_produits_touches: 6,
+      nb_produits_probables: 4,
       nb_produits_analyses: 20,
       plus_touche: { nom: 'C2', nb_produits: 4 },
     });

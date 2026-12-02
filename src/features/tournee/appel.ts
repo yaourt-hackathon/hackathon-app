@@ -4,6 +4,8 @@ import type {
 } from '@/features/tournee/reformulation/preparees';
 import type { AppelClient } from '@/features/tournee/tournee';
 import type { ProduitTouche } from '@/lib/data-api/generated';
+import { dontProbables, produitsTouches } from '@/features/tournee/comptage';
+import { formaterDateCourte } from '@/features/tournee/format';
 
 /**
  * L'appel d'un client dans la tournée. `null` pour un compte absent, et donc
@@ -18,12 +20,29 @@ export function trouverAppel(
   return appels.find((a) => a.compte_id.toUpperCase() === cle) ?? null;
 }
 
+/**
+ * « Dernier échange le 21/10/2026 : brief gamme visage bio. » (Product#23) :
+ * savoir si c'est le bon moment d'appeler. `null` sans date connue, ou si le
+ * texte « pourquoi ce client » la donne déjà.
+ */
+export function dernierEchange(
+  appel: Pick<
+    AppelClient,
+    'dernier_contact' | 'objet_dernier_contact' | 'pourquoi_client'
+  >,
+): string | null {
+  if (!appel.dernier_contact) return null;
+  const jour = formaterDateCourte(appel.dernier_contact);
+  if (appel.pourquoi_client?.includes(jour)) return null;
+  return appel.objet_dernier_contact
+    ? `Dernier échange le ${jour} : ${appel.objet_dernier_contact}.`
+    : `Dernier échange le ${jour}.`;
+}
+
 /** Ce que « Copier » met dans le presse-papiers : le fait, puis la question. */
 export function texteACopier(fait: string, question: string): string {
   return `${fait.trim()}\n\n${question.trim()}`;
 }
-
-const touches = (a: AppelClient) => a.nb_probable + a.nb_possible;
 
 /**
  * Ce que l'en-tête d'un appel dit en une ligne. « Le plus » se compare aux
@@ -34,11 +53,12 @@ export function raisonCourte(
   appel: AppelClient,
   appels: readonly AppelClient[],
 ): string {
-  const n = touches(appel);
+  const n = produitsTouches(appel);
   if (n === 1) return 'Un seul produit touché';
-  const max = Math.max(...appels.map(touches));
+  const max = Math.max(...appels.map(produitsTouches));
   if (n === max && appels.length > 1) return 'Le plus de produits touchés';
-  return `${n} produits touchés`;
+  // La phrase d'appel cite les probables : le nombre dit ce qu'il compte (#20)
+  return `${n} produits touchés${dontProbables(n, appel.nb_probable)}`;
 }
 
 const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -161,11 +181,15 @@ export function argumentsAppel(
   if (autres.length > 0) {
     const noms = autres.slice(0, 3).map((p) => `« ${p.nom} »`);
     const reste = autres.length - noms.length;
+    const dont = dontProbables(
+      autres.length,
+      autres.filter((p) => p.niveau === 'probable').length,
+    );
     liste.push({
       texte:
         autres.length === 1
           ? `Un autre produit de sa gamme est touché : ${noms[0]}.`
-          : `${autres.length} autres produits de sa gamme sont touchés : ${enListe(
+          : `${autres.length} autres produits de sa gamme sont touchés${dont} : ${enListe(
               reste > 0
                 ? [...noms, `${reste} autre${reste > 1 ? 's' : ''}`]
                 : noms,

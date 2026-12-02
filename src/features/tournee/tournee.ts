@@ -9,6 +9,7 @@ import type {
   ListeAppels,
   ProduitTouche,
 } from '@/lib/data-api/generated';
+import { produitsTouches, totalProduits } from '@/features/tournee/comptage';
 
 /** gabarit et llm_valide viennent de l'API ; preparee : texte du scénario. */
 export type OrigineTexte = Appel['origine_textes'] | 'preparee';
@@ -20,6 +21,9 @@ export interface AppelClient {
   nom_compte: string;
   /** Code du commercial (KAM-01), `null` si le compte manque. */
   commercial: string | null;
+  /** Dernier échange avec le client (AAAA-MM-JJ) et son objet, si connus. */
+  dernier_contact: string | null;
+  objet_dernier_contact: string | null;
   raison_classement: string;
   fait: string;
   question: string;
@@ -74,14 +78,19 @@ export function construireTournee(
           ?.produits ?? null;
       const tries =
         produits &&
-        [...produits].sort(
-          (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
+        citeEnTete(
+          [...produits].sort(
+            (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
+          ),
+          appel.fait,
         );
       return {
         rang: appel.rang,
         compte_id: appel.compte_id,
         nom_compte: appel.nom_compte,
         commercial: compte?.commercial ?? null,
+        dernier_contact: compte?.dernier_contact?.trim() || null,
+        objet_dernier_contact: compte?.objet_dernier_contact?.trim() || null,
         raison_classement: appel.raison_classement,
         fait: appel.fait,
         question: appel.question,
@@ -112,6 +121,40 @@ export function construireTournee(
   };
 }
 
+const sansAccents = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Met en tête le produit que cite la phrase d'appel, pour que l'étiquette
+ * montrée soit la sienne : l'IA choisit le produit à citer avec sa propre
+ * règle, l'API classe les produits avec une autre. Le nom le plus long trouvé
+ * dans la phrase gagne (« Savon » ne passe pas devant « Savon Extra Doux ») ;
+ * sans produit cité, l'ordre ne change pas.
+ */
+export function citeEnTete<T extends { nom: string }>(
+  produits: readonly T[],
+  phrase: string,
+): T[] {
+  const texte = sansAccents(phrase);
+  // Les noms d'Open Beauty Facts finissent souvent par « - 75 ML - Marque »
+  const nom = (p: T) => sansAccents(p.nom.split(' - ')[0] ?? '');
+  let cite = -1;
+  produits.forEach((p, i) => {
+    const n = nom(p);
+    const meilleur = cite === -1 ? '' : nom(produits[cite] as T);
+    if (n.length >= 6 && texte.includes(n) && n.length > meilleur.length) {
+      cite = i;
+    }
+  });
+  if (cite <= 0) return [...produits];
+  return [produits[cite] as T, ...produits.filter((_, i) => i !== cite)];
+}
+
 /** Le premier produit de chaque appel : celui dont on montre l'étiquette. */
 export function produitsEnTete(tournee: Tournee): string[] {
   return tournee.appels.flatMap((a) => a.produits?.[0]?.code_barre ?? []);
@@ -136,17 +179,20 @@ export function avecEtiquettes(
 
 /** Les chiffres d'un sujet pour « Chez vos clients » : le plus touché d'abord. */
 export function chiffresTournee(appels: readonly AppelClient[]) {
-  const touches = (a: AppelClient) => a.nb_probable + a.nb_possible;
-  const plusTouche = [...appels].sort((a, b) => touches(b) - touches(a))[0];
+  const plusTouche = [...appels].sort(
+    (a, b) => produitsTouches(b) - produitsTouches(a),
+  )[0];
+  const produits = totalProduits(appels);
   return {
     nb_clients: appels.length,
-    nb_produits_touches: appels.reduce((n, a) => n + touches(a), 0),
+    nb_produits_touches: produits.touches,
+    nb_produits_probables: produits.probables,
     nb_produits_analyses: appels.reduce(
       (n, a) => n + a.nb_produits_analyses,
       0,
     ),
     plus_touche: plusTouche
-      ? { nom: plusTouche.nom_compte, nb_produits: touches(plusTouche) }
+      ? { nom: plusTouche.nom_compte, nb_produits: produitsTouches(plusTouche) }
       : null,
   };
 }

@@ -21,9 +21,11 @@ import { compter, compterAccorde } from '@/features/tournee/format';
 import {
   libelleReformulation,
   libelleStatut,
+  resumeAVerifier,
 } from '@/features/tournee/libelles';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
+import { dontProbables } from '@/features/tournee/comptage';
 
 // Story 3, écran « Sujet » de la maquette v6 : l'outil dit ce qu'il a compris
 // et trouvé ; le commercial relit, puis choisit les clients à appeler.
@@ -47,7 +49,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         sousTitre={
           chiffres.nb_clients === 0
             ? 'Aucun produit touché chez vos clients'
-            : `${compterAccorde(chiffres.nb_produits_touches, 'produit', 'touché')} chez ${chiffres.nb_clients} de vos clients`
+            : `${compterAccorde(chiffres.nb_produits_touches, 'produit', 'touché')} chez ${chiffres.nb_clients} de vos clients${dontProbables(chiffres.nb_produits_touches, chiffres.nb_produits_probables)}`
         }
       />
       <Contenu>
@@ -164,6 +166,13 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         />
       </Contenu>
       <Actions>
+        {/* Ce qu'il faut vérifier, vu avant de lancer la recherche (Product#24) */}
+        {chiffres.nb_clients > 0 && reformulation?.aVerifier && (
+          <p className="w-full text-xs leading-[18px] text-muted">
+            <span className="font-medium text-foreground">À vérifier : </span>
+            {resumeAVerifier(reformulation.aVerifier)}
+          </p>
+        )}
         {peutCorriger ? (
           <Button
             variant="secondary"
@@ -185,8 +194,8 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
             className={buttonVariants({ variant: 'primary' })}
           >
             {peutCorriger
-              ? 'Compris, choisir les clients'
-              : 'Choisir les clients'}
+              ? 'Compris, rechercher les clients'
+              : 'Rechercher les clients'}
           </Link>
         ) : (
           <p className="text-[13px] text-muted">
