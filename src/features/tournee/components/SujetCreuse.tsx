@@ -21,6 +21,7 @@ import { compter, compterAccorde } from '@/features/tournee/format';
 import {
   libelleReformulation,
   libelleStatut,
+  resumeAVerifier,
 } from '@/features/tournee/libelles';
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
@@ -165,6 +166,13 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
         />
       </Contenu>
       <Actions>
+        {/* Ce qu'il faut vérifier, vu avant de lancer la recherche (Product#24) */}
+        {chiffres.nb_clients > 0 && reformulation?.aVerifier && (
+          <p className="w-full text-xs leading-[18px] text-muted">
+            <span className="font-medium text-foreground">À vérifier : </span>
+            {resumeAVerifier(reformulation.aVerifier)}
+          </p>
+        )}
         {peutCorriger ? (
           <Button
             variant="secondary"

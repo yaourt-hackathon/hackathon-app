@@ -5,6 +5,7 @@ import {
   libelleSource,
   libelleStatut,
   libelleType,
+  resumeAVerifier,
 } from '@/features/tournee/libelles';
 
 describe('libelleType', () => {
@@ -105,5 +106,23 @@ describe('libelleReformulation', () => {
     ).toBe(
       "Rédigé par l'IA et relu par une personne · à relire avant de lancer la recherche",
     );
+  });
+});
+
+describe('resumeAVerifier', () => {
+  it('garde la première phrase', () => {
+    expect(
+      resumeAVerifier(
+        "L'étiquette ne dit pas l'origine. Le lavandin est compté à part.",
+      ),
+    ).toBe("L'étiquette ne dit pas l'origine.");
+    expect(resumeAVerifier('  Tout :  à vérifier  ')).toBe('Tout : à vérifier');
+    expect(resumeAVerifier('')).toBe('');
+  });
+
+  it('coupe une phrase trop longue', () => {
+    const resume = resumeAVerifier(`${'a'.repeat(200)}.`);
+    expect(resume).toHaveLength(140);
+    expect(resume.endsWith('…')).toBe(true);
   });
 });

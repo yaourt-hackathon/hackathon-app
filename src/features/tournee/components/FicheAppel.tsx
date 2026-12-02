@@ -9,6 +9,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   argumentsAppel,
+  dernierEchange,
   ingredientsEnCause,
   trouverAppel,
 } from '@/features/tournee/appel';
@@ -193,6 +194,9 @@ export function FicheAppel({
                     </Chip>
                   )}
                 </li>
+              )}
+              {dernierEchange(appel) && (
+                <li className="py-2.5">{dernierEchange(appel)}</li>
               )}
               <li className="py-2.5">
                 Suivi par {appel.commercial ?? 'un commercial inconnu'}.

@@ -5,6 +5,7 @@ import type {
 import type { AppelClient } from '@/features/tournee/tournee';
 import type { ProduitTouche } from '@/lib/data-api/generated';
 import { dontProbables, produitsTouches } from '@/features/tournee/comptage';
+import { formaterDateCourte } from '@/features/tournee/format';
 
 /**
  * L'appel d'un client dans la tournée. `null` pour un compte absent, et donc
@@ -17,6 +18,25 @@ export function trouverAppel(
 ): AppelClient | null {
   const cle = compteId.toUpperCase();
   return appels.find((a) => a.compte_id.toUpperCase() === cle) ?? null;
+}
+
+/**
+ * « Dernier échange le 21/10/2026 : brief gamme visage bio. » (Product#23) :
+ * savoir si c'est le bon moment d'appeler. `null` sans date connue, ou si le
+ * texte « pourquoi ce client » la donne déjà.
+ */
+export function dernierEchange(
+  appel: Pick<
+    AppelClient,
+    'dernier_contact' | 'objet_dernier_contact' | 'pourquoi_client'
+  >,
+): string | null {
+  if (!appel.dernier_contact) return null;
+  const jour = formaterDateCourte(appel.dernier_contact);
+  if (appel.pourquoi_client?.includes(jour)) return null;
+  return appel.objet_dernier_contact
+    ? `Dernier échange le ${jour} : ${appel.objet_dernier_contact}.`
+    : `Dernier échange le ${jour}.`;
 }
 
 /** Ce que « Copier » met dans le presse-papiers : le fait, puis la question. */

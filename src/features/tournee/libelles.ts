@@ -83,3 +83,13 @@ export function libelleReformulation(
   });
   return `${source} · à relire avant de lancer la recherche`;
 }
+
+/**
+ * Le résumé de « À vérifier », au-dessus du bouton de recherche (Product#24) :
+ * sa première phrase, coupée à 140 caractères. Vide s'il n'y a rien.
+ */
+export function resumeAVerifier(texte: string): string {
+  const propre = texte.trim().replace(/\s+/g, ' ');
+  const phrase = /^.*?[.!?](?=\s|$)/.exec(propre)?.[0] ?? propre;
+  return phrase.length > 140 ? `${phrase.slice(0, 139).trimEnd()}…` : phrase;
+}

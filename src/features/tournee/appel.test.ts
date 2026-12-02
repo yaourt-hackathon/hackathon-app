@@ -3,6 +3,7 @@ import {
   argumentsAppel,
   decouperIngredients,
   ingredientsEnCause,
+  dernierEchange,
   raisonCourte,
   separerSource,
   surligner,
@@ -79,6 +80,8 @@ const complet = (
     nb_possible: produits?.filter((p) => p.niveau === 'possible').length ?? 0,
     produits,
     etiquette,
+    dernier_contact: null,
+    objet_dernier_contact: null,
   }) as AppelClient;
 
 describe('raisonCourte', () => {
@@ -196,6 +199,41 @@ describe('separerSource', () => {
       phrase: 'Sans source.',
       source: null,
     });
+  });
+});
+
+describe('dernierEchange', () => {
+  it('dit la date et l’objet du dernier échange, si connus', () => {
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: 'brief gamme visage bio',
+        pourquoi_client: null,
+      }),
+    ).toBe('Dernier échange le 21/10/2026 : brief gamme visage bio.');
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: null,
+        pourquoi_client: null,
+      }),
+    ).toBe('Dernier échange le 21/10/2026.');
+    expect(
+      dernierEchange({
+        dernier_contact: null,
+        objet_dernier_contact: 'x',
+        pourquoi_client: null,
+      }),
+    ).toBeNull();
+    // Le texte de l'IA le dit déjà : pas de doublon
+    expect(
+      dernierEchange({
+        dernier_contact: '2026-10-21',
+        objet_dernier_contact: 'brief',
+        pourquoi_client:
+          'Le dernier échange date du 21/10/2026, pour un brief.',
+      }),
+    ).toBeNull();
   });
 });
 

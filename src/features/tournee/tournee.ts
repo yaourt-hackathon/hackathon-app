@@ -21,6 +21,9 @@ export interface AppelClient {
   nom_compte: string;
   /** Code du commercial (KAM-01), `null` si le compte manque. */
   commercial: string | null;
+  /** Dernier échange avec le client (AAAA-MM-JJ) et son objet, si connus. */
+  dernier_contact: string | null;
+  objet_dernier_contact: string | null;
   raison_classement: string;
   fait: string;
   question: string;
@@ -86,6 +89,8 @@ export function construireTournee(
         compte_id: appel.compte_id,
         nom_compte: appel.nom_compte,
         commercial: compte?.commercial ?? null,
+        dernier_contact: compte?.dernier_contact?.trim() || null,
+        objet_dernier_contact: compte?.objet_dernier_contact?.trim() || null,
         raison_classement: appel.raison_classement,
         fait: appel.fait,
         question: appel.question,
