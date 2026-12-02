@@ -1,7 +1,7 @@
 # 0010. Servir en prod des textes d'IA pré-calculés et relus, pas un modèle en direct
 
 - Statut : acceptée
-- Date : 2026-11-30
+- Date : 2026-11-30, mise à jour le 2026-12-02 (API data v0.6.0, échanges de l'ADR 0012)
 - Décideurs : Équipe data, Maxime
 
 ## Contexte
@@ -28,8 +28,8 @@ Nous choisissons l'option 5.
 - **Remplissage** : `src/textes_ia.py` (dépôt data) interroge le LLM local par lot. Jamais de texte écrit à la main dans le fichier. Un texte déjà marqué `valide` ou `rejete` n'est pas réécrit.
 - **Relecture** : une personne relit chaque texte avec `src/relire_textes.py` et note son statut et ses initiales. Product relit ensuite le diff dans la PR data.
 - **Service** : l'API ne sert que les textes `valide`. Elle renvoie `origine_textes` : `llm_valide` (rédigé par le LLM, relu) ou `gabarit` (écrit par le code).
-- **Hors cache** : pas de texte validé pour une clé, le gabarit du code s'affiche, à partir des chiffres. Aucune question libre ne sort du cache : l'app guide le parcours, il n'y a pas de saisie.
-- **À l'écran** : sous chaque texte, l'app affiche sa source (`libelleOrigine`, `src/features/tournee/libelles.ts`) : « Rédigé par l'IA et relu par une personne », « Texte écrit par le code à partir des chiffres », ou, en mode démo (ADR 0008), « Texte préparé par l'équipe ».
+- **Hors cache** : pas de texte validé pour une clé, le gabarit du code s'affiche, à partir des chiffres. Les échanges où le commercial écrit à l'IA (« Corriger », « Saisir un sujet ») ne répondent qu'aux phrases prévues et relues : toute autre phrase reçoit « Pas de réponse prévue » ([ADR 0012](0012-echanges-ia-phrases-prevues.md)).
+- **À l'écran** : sous chaque texte, l'app affiche sa source (`libelleSource`, `src/features/tournee/libelles.ts`) : « Réponse pré-calculée · modèle · jour · relue par une personne », « Texte écrit par le code à partir des chiffres », ou, en mode démo (ADR 0008), « Préparé par l'équipe, pas par l'IA ».
 
 ## Conséquences
 
@@ -38,7 +38,7 @@ Nous choisissons l'option 5.
   - un nouvel événement ou compte n'a pas de texte d'IA avant le prochain lot relu : le gabarit le remplace ;
   - la relecture prend du temps à chaque lot ;
   - la prod ne montre pas le modèle en train de rédiger.
-- Reste à faire :
-  - exposer `modele` et `date_generation` dans l'API, pour les afficher à côté de la source ;
-  - mettre la version de la consigne dans la clé : un texte rédigé avec une ancienne consigne ne doit plus être servi.
-- À revoir si : un GPU ou une API devient gratuit et sans quota vidable, ou si l'app doit répondre à une saisie libre.
+- Fait depuis (API data v0.6.0, 02/12/2026) :
+  - l'API expose le modèle et le jour de chaque texte (`modele_textes`, `date_textes`), affichés à côté de la source ;
+  - chaque texte garde la version de sa consigne (`version_consigne`, dans `src/textes_ia.py` du dépôt data) ; `--refaire-anciens` régénère ceux d'une ancienne consigne, à relire de nouveau.
+- À revoir si : un GPU ou une API devient gratuit et sans quota vidable, ou si l'app doit répondre à n'importe quelle phrase (ADR 0012).
