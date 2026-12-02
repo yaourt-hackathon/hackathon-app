@@ -37,6 +37,21 @@ export function SujetsDuJour() {
   return (
     <Volet>
       <EnTete
+        // Seulement si l'IA a une réponse prévue (ADR 0012)
+        aDroite={
+          data.phrasesSaisie.length > 0 && (
+            <Link
+              to="/saisir-un-sujet"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'sm',
+                className: 'ml-auto',
+              })}
+            >
+              + Saisir un sujet
+            </Link>
+          )
+        }
         titre={formaterJour(data.date_maj)}
         sousTitre={`${compterAccorde(
           data.evenements.length,

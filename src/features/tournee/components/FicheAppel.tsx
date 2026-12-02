@@ -40,9 +40,9 @@ export function FicheAppel({
   clients: string | undefined;
 }) {
   const { data: tournee } = useSuspenseQuery(tourneeQuery(evenementId));
-  const { data: reformulation } = useSuspenseQuery(
-    reformulationQuery(evenementId),
-  );
+  const {
+    data: { reformulation },
+  } = useSuspenseQuery(reformulationQuery(evenementId));
   const { passes, basculer } = useAppelsPasses();
   // Le loader de la route a déjà répondu 404 à un client absent
   const appel = trouverAppel(tournee.appels, compteId) as AppelClient;

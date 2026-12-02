@@ -6,7 +6,7 @@
 
 ## Contexte
 
-L'app est publique sur Railway (ADR [0009](0009-main-en-production-railway.md)). Une analyse du 30/11/2026 a relevé qu'aucune réponse ne portait d'en-tête de sécurité : ni HSTS, ni CSP, ni protection contre l'affichage dans un cadre. La page charge des scripts inline (hydratation et flux SSR de TanStack Start), des attributs `style="…"` écrits par React (React Aria, HeroUI), sa police Jost (servie par l'app, `@fontsource-variable/jost`) et appelle ses server functions sur la même origine. Rien ne vient d'une autre origine.
+L'app est publique sur Railway (ADR [0009](0009-deploiement.md)). Une analyse du 30/11/2026 a relevé qu'aucune réponse ne portait d'en-tête de sécurité : ni HSTS, ni CSP, ni protection contre l'affichage dans un cadre. La page charge des scripts inline (hydratation et flux SSR de TanStack Start), des attributs `style="…"` écrits par React (React Aria, HeroUI), sa police Jost (servie par l'app, `@fontsource-variable/jost`) et appelle ses server functions sur la même origine. Rien ne vient d'une autre origine.
 
 ## Options
 
