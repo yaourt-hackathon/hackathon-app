@@ -1,4 +1,4 @@
-import { Button, Chip, ExternalLinkIcon } from '@heroui/react';
+import { Button, Chip } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -26,6 +26,7 @@ import {
 import { reformulationQuery, tourneeQuery } from '@/features/tournee/queries';
 import { chiffresTournee } from '@/features/tournee/tournee';
 import { dontProbables } from '@/features/tournee/comptage';
+import { LienSource } from '@/features/tournee/components/LienSource';
 
 // Story 3, écran « Sujet » de la maquette v6 : l'outil dit ce qu'il a compris
 // et trouvé ; le commercial relit, puis choisit les clients à appeler.
@@ -92,23 +93,7 @@ export function SujetCreuse({ evenementId }: { evenementId: string }) {
                   {compter(chiffres.nb_produits_analyses, 'étiquette')} de
                   produits et la liste de vos clients actuels.
                 </p>
-                {evenement.source_url && (
-                  <div>
-                    <a
-                      href={evenement.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonVariants({
-                        variant: 'secondary',
-                        size: 'sm',
-                        className: 'gap-1',
-                      })}
-                    >
-                      Ouvrir la source
-                      <ExternalLinkIcon aria-hidden="true" className="size-4" />
-                    </a>
-                  </div>
-                )}
+                <LienSource evenement={evenement} />
               </Section>
               {reformulation && (
                 <Section titre="Ce que l'IA a cherché">

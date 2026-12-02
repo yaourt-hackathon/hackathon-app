@@ -38,6 +38,13 @@ test('la fiche : la phrase, sa source, la question, puis les onglets', async ({
   const args = page.getByRole('tabpanel', { name: /^Arguments · \d+$/ });
   await expect(args.getByText('Étiquette du produit')).toBeVisible();
   await expect(args).toContainText(/Règlement \(UE\) 2023\/1545/);
+  // La source : son auteur, sa date, et un lien vers un nouvel onglet (Product#18)
+  await expect(args).toContainText(
+    'Règlement (UE) 2023/1545, publié le 27/07/2023',
+  );
+  await expect(
+    args.getByRole('link', { name: 'Ouvrir la source' }),
+  ).toHaveAttribute('target', '_blank');
   // Les onglets inactifs ne sont pas dans la page : chacun est relu
   await sansMotInterdit(page);
 

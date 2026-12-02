@@ -1,9 +1,4 @@
-import {
-  Chip,
-  ExternalLinkIcon,
-  IconChevronRight,
-  ToggleButton,
-} from '@heroui/react';
+import { Chip, IconChevronRight, ToggleButton } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -15,6 +10,7 @@ import {
   trouverAppel,
 } from '@/features/tournee/appel';
 import { useAppelsPasses } from '@/features/tournee/components/AppelsPasses';
+import { LienSource } from '@/features/tournee/components/LienSource';
 import { PhraseAppel } from '@/features/tournee/components/PhraseAppel';
 import { PiedDonnees } from '@/features/tournee/components/PiedDonnees';
 import {
@@ -64,7 +60,6 @@ export function FicheAppel({
       : (reformulation?.pourRelancer ?? []);
   const totalTouches = chiffresTournee(tournee.appels).nb_produits_touches;
   const touches = produitsTouches(appel);
-  const source = tournee.evenement.source_url;
 
   return (
     <Volet>
@@ -141,21 +136,7 @@ export function FicheAppel({
                 </li>
               ))}
             </ul>
-            {source && (
-              <a
-                href={source}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({
-                  variant: 'secondary',
-                  size: 'sm',
-                  className: 'mt-2.5 gap-1',
-                })}
-              >
-                Ouvrir la source
-                <ExternalLinkIcon aria-hidden="true" className="size-4" />
-              </a>
-            )}
+            <LienSource evenement={tournee.evenement} className="mt-2.5" />
           </Onglet>
           <Onglet id="relancer">
             {relances.length > 0 ? (
