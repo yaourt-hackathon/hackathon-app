@@ -5,6 +5,7 @@ import {
   ingredientsEnCause,
   dernierEchange,
   raisonCourte,
+  suiviPar,
   separerSource,
   surligner,
   texteACopier,
@@ -199,6 +200,23 @@ describe('separerSource', () => {
       phrase: 'Sans source.',
       source: null,
     });
+  });
+});
+
+describe('suiviPar', () => {
+  it('dit si le client est le sien ou celui d’un collègue', () => {
+    expect(suiviPar('KAM-01')).toEqual({
+      texte: 'Votre client : vous le suivez (KAM-01, profil de démo).',
+      autre: false,
+    });
+    expect(suiviPar('kam-01').autre).toBe(false);
+    expect(suiviPar('KAM-02')).toEqual({
+      texte:
+        "Suivi par KAM-02, un autre commercial : prévenez-le avant d'appeler.",
+      autre: true,
+    });
+    expect(suiviPar(null).texte).toBe('Suivi par un commercial inconnu.');
+    expect(suiviPar('KAM-02', 'KAM-02').autre).toBe(false);
   });
 });
 

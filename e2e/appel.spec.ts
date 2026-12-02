@@ -49,7 +49,9 @@ test('la fiche : la phrase, sa source, la question, puis les onglets', async ({
   await page.getByRole('tab', { name: 'Pourquoi ce client ?' }).click();
   await expect(
     page.getByRole('tabpanel', { name: 'Pourquoi ce client ?' }),
-  ).toContainText(/Suivi par KAM-\d{2}/);
+  ).toContainText(
+    /Votre client : vous le suivez \(KAM-01|Suivi par KAM-\d{2}, un autre commercial/,
+  );
   await sansMotInterdit(page);
 });
 
