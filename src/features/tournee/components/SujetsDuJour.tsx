@@ -66,9 +66,10 @@ export function SujetsDuJour() {
             aria-hidden="true"
             className="size-1.5 shrink-0 rounded-full bg-success"
           />
+          {/* Product#9 C3 : la veille est simulée, même sur des faits réels */}
           {data.mode === 'demo'
-            ? 'Veille préparée pour la démo'
-            : "Veille de l'API data"}{' '}
+            ? 'Veille simulée, préparée pour la démo'
+            : "Veille simulée, faits réels de l'API data"}{' '}
           · données du {formaterDate(data.date_maj)}
         </p>
       </EnTete>
@@ -212,7 +213,9 @@ function SujetPrincipal({ sujet }: { sujet: Sujet }) {
       </dl>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted">
-          {sujet.source_nom} · {formaterEcheance(sujet.date_echeance)}
+          {sujet.source_nom}, publié le{' '}
+          {formaterDateCourte(sujet.date_publication)} ·{' '}
+          {formaterEcheance(sujet.date_echeance)}
         </p>
         <Link
           to="/evenements/$evenementId"
@@ -276,7 +279,7 @@ function AutreSujet({ sujet, dateMaj }: { sujet: Sujet; dateMaj: string }) {
         </h3>
         <p className="text-xs text-muted">
           {sujet.accroche ?? libelleType(sujet.type)} ·{' '}
-          {compter(sujet.nb_clients, 'client')} ·{' '}
+          {compter(sujet.nb_clients, 'client')} · {sujet.source_nom},{' '}
           {/* « 06/11 » cette année, « 27/07/2023 » sinon */}
           {sujet.date_publication.slice(0, 4) === dateMaj.slice(0, 4)
             ? formaterJourMois(sujet.date_publication)
