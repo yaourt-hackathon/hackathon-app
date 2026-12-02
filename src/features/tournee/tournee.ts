@@ -72,6 +72,11 @@ export function construireTournee(
       const produits =
         compte?.evenements.find((e) => e.evenement_id === evenement_id)
           ?.produits ?? null;
+      const tries =
+        produits &&
+        [...produits].sort(
+          (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
+        );
       return {
         rang: appel.rang,
         compte_id: appel.compte_id,
@@ -90,12 +95,10 @@ export function construireTournee(
         nb_produits_analyses: appel.nb_produits_analyses,
         nb_probable: appel.nb_probable,
         nb_possible: appel.nb_possible,
-        produits:
-          produits &&
-          [...produits].sort(
-            (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau],
-          ),
-        etiquette: null,
+        produits: tries,
+        // L'API data donne l'étiquette avec chaque produit ; le scénario de
+        // démo la donne à part (avecEtiquettes)
+        etiquette: tries?.[0]?.ingredients?.trim() || null,
       };
     })
     .sort((a, b) => a.rang - b.rang);
@@ -114,7 +117,10 @@ export function produitsEnTete(tournee: Tournee): string[] {
   return tournee.appels.flatMap((a) => a.produits?.[0]?.code_barre ?? []);
 }
 
-/** Ajoute à chaque appel l'étiquette de son premier produit, si connue. */
+/**
+ * Ajoute à chaque appel l'étiquette de son premier produit, si la source la
+ * donne à part ; sinon garde celle venue avec le produit.
+ */
 export function avecEtiquettes(
   tournee: Tournee,
   etiquettes: Readonly<Record<string, string>>,
@@ -123,7 +129,7 @@ export function avecEtiquettes(
     ...tournee,
     appels: tournee.appels.map((a) => {
       const code = a.produits?.[0]?.code_barre;
-      return { ...a, etiquette: (code && etiquettes[code]) || null };
+      return { ...a, etiquette: (code && etiquettes[code]) || a.etiquette };
     }),
   };
 }

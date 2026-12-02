@@ -232,6 +232,31 @@ describe('étiquettes et chiffres', () => {
     ]);
   });
 
+  it("lit l'étiquette venue avec le produit, en mode API", () => {
+    const tete = {
+      ...produit('tete', 'probable'),
+      ingredients: ' Aqua, Lavandula Angustifolia Oil ',
+    };
+    const api = construireTournee(
+      'api',
+      liste([appel('C1', 1), appel('C2', 2)]),
+      [
+        compte('C1', [
+          touche('EVT-001', [produit('possible', 'possible'), tete]),
+        ]),
+        compte('C2', [touche('EVT-001', [produit('vide', 'probable')])]),
+      ],
+    );
+    expect(api.appels.map((a) => a.etiquette)).toEqual([
+      'Aqua, Lavandula Angustifolia Oil',
+      null,
+    ]);
+    // Une source sans étiquette à part ne l'efface pas
+    expect(avecEtiquettes(api, {}).appels[0]?.etiquette).toBe(
+      'Aqua, Lavandula Angustifolia Oil',
+    );
+  });
+
   it('compte produits et clients, et nomme le plus touché', () => {
     // Le rang 2 est le plus touché : le rang suit le score, pas le nombre
     const appels = tournee.appels.map((a, i) => ({
