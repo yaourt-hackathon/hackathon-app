@@ -1,7 +1,7 @@
 # 0009. Déployer sur Railway (plan Hobby existant) et embarquer les données dans l'image de l'API
 
 - Statut : acceptée
-- Date : 2026-11-12, révisée le 2026-11-30 (format du cours, semaine 2)
+- Date : 2026-11-12, révisée le 2026-11-30 (format du cours, semaine 2), mise à jour le 2026-12-02 (prod en mode `api`)
 - Décideurs : Maxime
 
 ## Contexte
@@ -128,9 +128,11 @@ Nous écartons Railway branché sur GitHub : il déploie chaque push de la branc
 
 - **IA** : pas de modèle en ligne. L'API sert des textes rédigés par un LLM local et relus, stockés avec les données (ADR 0010). Hors de ce cache, le code écrit le texte, et l'écran le dit.
 
-- **Vérification** : Railway construit le Dockerfile, puis attend `/api/health` (jusqu'à 120 s) avant de basculer. Un échec fait échouer le job et laisse l'ancienne version en ligne. Puis le workflow lit `/api/health` sur le lien public : `status` doit valoir `ok`, et `source` la variable GitHub `DATA_SOURCE` de l'environnement `production` (`demo` si elle est vide). Le 30/11/2026, le lien https://app-production-0acb17b9.up.railway.app renvoie `{"status":"ok","source":"demo"}`.
+- **Vérification** : Railway construit le Dockerfile, puis attend `/api/health` (jusqu'à 120 s) avant de basculer. Un échec fait échouer le job et laisse l'ancienne version en ligne. Puis le workflow lit `/api/health` sur le lien public : `status` doit valoir `ok`, et `source` la variable GitHub `DATA_SOURCE` de l'environnement `production` (`demo` si elle est vide). Depuis le 02/12/2026, le lien https://app-production-0acb17b9.up.railway.app renvoie `{"status":"ok","source":"api"}`.
 
-- **Passer en `api`** (ADR 0008) : changer `DATA_SOURCE` sur le service Railway `app` ET la variable GitHub `DATA_SOURCE` de l'environnement `production`. L'un sans l'autre fait échouer la vérification du déploiement suivant. Prévu quand l'équipe data aura ajouté les événements de la démo et leurs textes relus (attendu le 1er décembre 2026).
+  La garde a servi le 02/12/2026 : la release data #22 n'a pas construit sur Railway (`/data/00_sources/echanges: not found`, dossier exclu par le `.dockerignore` du dépôt data). L'ancienne version de l'API est restée en ligne ; les PR data #23 et #24 ont corrigé le `.dockerignore`, puis la release est partie. Le build de `compose.yaml` ne l'avait pas vu : il construit l'API depuis l'URL git, au commit épinglé, avant ce dossier.
+
+- **Passer en `api`** (ADR 0008) : changer `DATA_SOURCE` sur le service Railway `app` ET la variable GitHub `DATA_SOURCE` de l'environnement `production`. L'un sans l'autre fait échouer la vérification du déploiement suivant. Fait le 02/12/2026, une fois les événements de la démo et leurs textes relus livrés par l'équipe data (API v0.6.0). Revenir au scénario de démo, c'est remettre `demo` aux deux endroits.
 
 - **Retour arrière** : Railway garde les déploiements précédents ; on en redéploie un depuis le tableau de bord. Pour que `main` dise la même chose, on revert le merge sur `develop`, puis on merge dans `main`.
 
