@@ -24,7 +24,7 @@ Une branche prototype, `feature/assistant-ia-live`, branche ces endpoints. Elle 
 - **« Saisir un sujet »** répond en direct quand le modèle tourne, et propose les événements trouvés dans les données ; sinon, les phrases prévues de l'ADR 0012.
 - **L'écran dit qui a écrit** : « Relue » (lot relu de l'ADR 0010), « IA, non relue » (en direct), « Tiré de nos données » (le code), rien pour une phrase écrite par le code après un refus des contrôles.
 - **Tout passe par le serveur de l'app** et le client généré (ADR 0004) : le navigateur ne voit ni l'API ni Ollama.
-- **Lancer** : `ollama pull qwen2.5:7b`, Ollama ouvert, puis `DATA_SOURCE=api docker compose up --build`. `compose.yaml` donne `OLLAMA_URL=http://host.docker.internal:11434` à l'API.
+- **Lancer** : `bash scripts/assistant-ia.sh` fait tout (Ollama, modèle, branche, `DATA_SOURCE=api docker compose up --build`, vérifications). `compose.yaml` donne `OLLAMA_URL=http://host.docker.internal:11434` à l'API data : c'est elle qui joint Ollama, pas l'app.
 
 ## Conséquences
 
