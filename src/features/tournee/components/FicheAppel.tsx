@@ -2,6 +2,7 @@ import { Chip, IconChevronRight, ToggleButton } from '@heroui/react';
 import { buttonVariants } from '@heroui/styles';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { AssistantAppel } from '@/features/assistant/components/AssistantAppel';
 import {
   argumentsAppel,
   dernierEchange,
@@ -192,6 +193,7 @@ export function FicheAppel({
             </ul>
           </Onglet>
         </Onglets>
+        <AssistantAppel evenementId={evenementId} compteId={appel.compte_id} />
         <PiedDonnees
           mode={tournee.mode}
           dateMaj={tournee.date_maj}

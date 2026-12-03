@@ -3,7 +3,7 @@
   "info": {
     "title": "API Note de tête",
     "description": "Équipe 7 · Yaourt — d'un événement à une liste d'appels de clients et de prospects. Les comptes, leur statut et les ventes sont fictifs : ils s'inspirent de Pegasus, le CRM des commerciaux, et d'un export d'ERP, sans décrire aucune relation réelle. Données réelles Open Beauty Facts. Liste d'allergènes provisoire, à vérifier sur EUR-Lex. On parle d'« exposition probable », jamais de « non-conformité ».",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "paths": {
     "/health": {
@@ -352,10 +352,306 @@
           }
         }
       }
+    },
+    "/discussion/disponible": {
+      "get": {
+        "tags": ["Discussion (prototype)"],
+        "summary": "Discussion Disponible",
+        "description": "Le modèle tourne-t-il ? L'app affiche le champ « Poser une question » seulement si oui.",
+        "operationId": "discussion_disponible_discussion_disponible_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EtatDiscussion" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/discussion": {
+      "post": {
+        "tags": ["Discussion (prototype)"],
+        "summary": "Discussion",
+        "description": "Une question libre du commercial, sur un client ou sur un événement.\n\nLe code construit les faits à partir du médaillon, le LLM local répond seulement avec eux, les contrôles filtrent.\nRien n'est relu : la réponse est marquée « non relue ». Hors de la démonstration, il faut Ollama (OLLAMA_URL).",
+        "operationId": "discussion_discussion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemandeDiscussion" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReponseDiscussion" }
+              }
+            }
+          },
+          "404": {
+            "description": "Événement inconnu, ou compte absent de sa liste d'appels",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Aucun modèle ne tourne : la discussion est indisponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/discussion/sujet": {
+      "post": {
+        "tags": ["Discussion (prototype)"],
+        "summary": "Discussion Sujet",
+        "description": "« Saisir un sujet » en direct : le code cherche les événements de nos données qui couvrent ce sujet,\nle LLM écrit le « Compris : … » et demande lequel s'il y en a plusieurs. Ensuite, la discussion continue\nsur l'événement choisi avec POST /discussion. Un sujet absent de nos données n'est pas inventé : statut « inconnu ».",
+        "operationId": "discussion_sujet_discussion_sujet_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemandeSujet" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReponseSujet" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Aucun modèle ne tourne : la discussion est indisponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/preparer": {
+      "post": {
+        "tags": ["Assistant d'appel (prototype)"],
+        "summary": "Assistant Preparer",
+        "description": "« Préparer mon appel » : le déroulé de l'appel. Le fait, la question et les relances déjà relus sont repris tels quels ;\nl'IA n'écrit que l'accroche et la prochaine étape.",
+        "operationId": "assistant_preparer_assistant_preparer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemandeAppel" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Preparation" }
+              }
+            }
+          },
+          "404": {
+            "description": "Événement inconnu, ou compte absent de sa liste d'appels",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Aucun modèle ne tourne : la discussion est indisponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/ajuster": {
+      "post": {
+        "tags": ["Assistant d'appel (prototype)"],
+        "summary": "Assistant Ajuster",
+        "description": "« Modifier » : plus court, plus direct, plus doux, ou une consigne libre. Les chiffres et la source sont gardés ;\nsi la nouvelle phrase ne passe pas les contrôles, on rend la phrase d'origine.",
+        "operationId": "assistant_ajuster_assistant_ajuster_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemandeAjuster" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ajustement" }
+              }
+            }
+          },
+          "404": {
+            "description": "Événement inconnu, ou compte absent de sa liste d'appels",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Aucun modèle ne tourne : la discussion est indisponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/compte-rendu": {
+      "post": {
+        "tags": ["Assistant d'appel (prototype)"],
+        "summary": "Assistant Compte Rendu",
+        "description": "« Après l'appel » : les notes en vrac deviennent un compte rendu et une prochaine action. Rien n'est écrit dans le CRM.",
+        "operationId": "assistant_compte_rendu_assistant_compte_rendu_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemandeCompteRendu" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompteRendu" }
+              }
+            }
+          },
+          "404": {
+            "description": "Événement inconnu, ou compte absent de sa liste d'appels",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Aucun modèle ne tourne : la discussion est indisponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Ajustement": {
+        "properties": {
+          "evenement_id": { "type": "string", "title": "Evenement Id" },
+          "compte_id": { "type": "string", "title": "Compte Id" },
+          "consigne": { "type": "string", "title": "Consigne" },
+          "texte_origine": { "type": "string", "title": "Texte Origine" },
+          "texte": {
+            "type": "string",
+            "title": "Texte",
+            "description": "La nouvelle phrase ; refusée : la phrase d'origine, inchangée"
+          },
+          "statut": {
+            "type": "string",
+            "enum": ["non_relue", "refusee"],
+            "title": "Statut"
+          },
+          "motif": { "type": "string", "title": "Motif", "default": "" },
+          "modele": { "type": "string", "title": "Modele" },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement",
+            "default": "Ce qui est marqué ia_non_relue est généré en direct à partir de nos données, non relu."
+          }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "compte_id",
+          "consigne",
+          "texte_origine",
+          "texte",
+          "statut",
+          "modele"
+        ],
+        "title": "Ajustement"
+      },
       "Appel": {
         "properties": {
           "rang": {
@@ -550,6 +846,186 @@
         ],
         "title": "Compte"
       },
+      "CompteRendu": {
+        "properties": {
+          "evenement_id": { "type": "string", "title": "Evenement Id" },
+          "compte_id": { "type": "string", "title": "Compte Id" },
+          "notes": { "type": "string", "title": "Notes" },
+          "compte_rendu": { "type": "string", "title": "Compte Rendu" },
+          "prochaine_action": {
+            "type": "string",
+            "title": "Prochaine Action",
+            "description": "Vide si l'IA n'a pas pu la proposer",
+            "default": ""
+          },
+          "origine": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["relu", "ia_non_relue", "code"]
+            },
+            "type": "object",
+            "title": "Origine"
+          },
+          "ecrit_dans_crm": {
+            "type": "boolean",
+            "title": "Ecrit Dans Crm",
+            "description": "Toujours faux : rien n'est écrit dans Pegasus, le commercial copie s'il veut",
+            "default": false
+          },
+          "modele": { "type": "string", "title": "Modele" },
+          "motifs": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Motifs",
+            "default": {}
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement",
+            "default": "Ce qui est marqué ia_non_relue est généré en direct à partir de nos données, non relu."
+          }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "compte_id",
+          "notes",
+          "compte_rendu",
+          "origine",
+          "modele"
+        ],
+        "title": "CompteRendu"
+      },
+      "DemandeAjuster": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "examples": ["EVT-003"]
+          },
+          "compte_id": {
+            "type": "string",
+            "title": "Compte Id",
+            "examples": ["CPT-001"]
+          },
+          "texte": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 5,
+            "title": "Texte",
+            "description": "La phrase à ajuster (le fait, la question…)"
+          },
+          "consigne": {
+            "type": "string",
+            "enum": ["plus_court", "plus_direct", "plus_doux", "libre"],
+            "title": "Consigne",
+            "default": "plus_court"
+          },
+          "precision": {
+            "type": "string",
+            "maxLength": 150,
+            "title": "Precision",
+            "description": "Avec « libre » : ce que le commercial veut changer",
+            "default": "",
+            "examples": ["Mentionne le brief gamme visage"]
+          }
+        },
+        "type": "object",
+        "required": ["evenement_id", "compte_id", "texte"],
+        "title": "DemandeAjuster"
+      },
+      "DemandeAppel": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "examples": ["EVT-003"]
+          },
+          "compte_id": {
+            "type": "string",
+            "title": "Compte Id",
+            "examples": ["CPT-001"]
+          }
+        },
+        "type": "object",
+        "required": ["evenement_id", "compte_id"],
+        "title": "DemandeAppel"
+      },
+      "DemandeCompteRendu": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "examples": ["EVT-003"]
+          },
+          "compte_id": {
+            "type": "string",
+            "title": "Compte Id",
+            "examples": ["CPT-001"]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Notes",
+            "examples": [
+              "ok lavande FR pr gamme visage, veut une propale, rappeler après le salon"
+            ]
+          }
+        },
+        "type": "object",
+        "required": ["evenement_id", "compte_id", "notes"],
+        "title": "DemandeCompteRendu"
+      },
+      "DemandeDiscussion": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "examples": ["EVT-003"]
+          },
+          "compte_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Compte Id",
+            "description": "Vide : on parle de l'événement pour tous les clients",
+            "examples": ["CPT-001"]
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Question",
+            "examples": ["Pourquoi Florame est en tête ?"]
+          },
+          "historique": {
+            "items": { "$ref": "#/components/schemas/Tour" },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Historique",
+            "description": "Les derniers échanges, pour suivre la conversation",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": ["evenement_id", "question"],
+        "title": "DemandeDiscussion"
+      },
+      "DemandeSujet": {
+        "properties": {
+          "texte": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Texte",
+            "examples": [
+              "La récolte de rose de Damas en Bulgarie a été divisée par deux en 2025."
+            ]
+          }
+        },
+        "type": "object",
+        "required": ["texte"],
+        "title": "DemandeSujet"
+      },
       "Echange": {
         "properties": {
           "evenement_id": {
@@ -652,6 +1128,49 @@
         "type": "object",
         "required": ["detail", "phrases_prevues"],
         "title": "ErreurEchange"
+      },
+      "EtapeAppel": {
+        "properties": {
+          "etape": {
+            "type": "string",
+            "title": "Etape",
+            "examples": ["Accroche"]
+          },
+          "texte": { "type": "string", "title": "Texte" },
+          "origine": {
+            "type": "string",
+            "enum": ["relu", "ia_non_relue", "code"],
+            "title": "Origine",
+            "description": "relu : écrit par l'IA et relu ; ia_non_relue : écrit en direct ; code : la phrase de l'IA a été refusée, le code l'a écrite"
+          }
+        },
+        "type": "object",
+        "required": ["etape", "texte", "origine"],
+        "title": "EtapeAppel"
+      },
+      "EtatDiscussion": {
+        "properties": {
+          "disponible": {
+            "type": "boolean",
+            "title": "Disponible",
+            "examples": [false]
+          },
+          "modele": {
+            "type": "string",
+            "title": "Modele",
+            "examples": ["qwen2.5:7b"]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Vide si disponible",
+            "default": "",
+            "examples": ["Ollama ne répond pas sur http://127.0.0.1:11434"]
+          }
+        },
+        "type": "object",
+        "required": ["disponible", "modele"],
+        "title": "EtatDiscussion"
       },
       "Evenement": {
         "properties": {
@@ -809,6 +1328,34 @@
         ],
         "title": "EvenementCompte"
       },
+      "EvenementTrouve": {
+        "properties": {
+          "evenement_id": {
+            "type": "string",
+            "title": "Evenement Id",
+            "examples": ["EVT-006"]
+          },
+          "titre": { "type": "string", "title": "Titre" },
+          "nb_produits": {
+            "type": "integer",
+            "title": "Nb Produits",
+            "description": "Produits en exposition probable chez les clients"
+          },
+          "nb_clients": { "type": "integer", "title": "Nb Clients" },
+          "source_nom": { "type": "string", "title": "Source Nom" },
+          "source_url": { "type": "string", "title": "Source Url" }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "titre",
+          "nb_produits",
+          "nb_clients",
+          "source_nom",
+          "source_url"
+        ],
+        "title": "EvenementTrouve"
+      },
       "Exposition": {
         "properties": {
           "factice": { "type": "boolean", "title": "Factice" },
@@ -965,6 +1512,45 @@
         "type": "object",
         "required": ["type_texte", "entree"],
         "title": "PhrasePrevue"
+      },
+      "Preparation": {
+        "properties": {
+          "evenement_id": { "type": "string", "title": "Evenement Id" },
+          "compte_id": { "type": "string", "title": "Compte Id" },
+          "nom_compte": { "type": "string", "title": "Nom Compte" },
+          "etapes": {
+            "items": { "$ref": "#/components/schemas/EtapeAppel" },
+            "type": "array",
+            "title": "Etapes",
+            "description": "Accroche, le fait, la question, les relances, la prochaine étape"
+          },
+          "source_nom": { "type": "string", "title": "Source Nom" },
+          "source_url": { "type": "string", "title": "Source Url" },
+          "modele": { "type": "string", "title": "Modele" },
+          "motifs": {
+            "additionalProperties": { "type": "string" },
+            "type": "object",
+            "title": "Motifs",
+            "description": "Pour l'équipe : pourquoi une phrase de l'IA a été remplacée",
+            "default": {}
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement",
+            "default": "Ce qui est marqué ia_non_relue est généré en direct à partir de nos données, non relu."
+          }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "compte_id",
+          "nom_compte",
+          "etapes",
+          "source_nom",
+          "source_url",
+          "modele"
+        ],
+        "title": "Preparation"
       },
       "Produit": {
         "properties": {
@@ -1136,6 +1722,105 @@
         "required": ["libelle", "evenement_cible"],
         "title": "Reponse"
       },
+      "ReponseDiscussion": {
+        "properties": {
+          "evenement_id": { "type": "string", "title": "Evenement Id" },
+          "compte_id": { "type": "string", "title": "Compte Id" },
+          "question": { "type": "string", "title": "Question" },
+          "reponse": {
+            "type": "string",
+            "title": "Reponse",
+            "examples": [
+              "Florame est en tête : 80 de ses 231 produits analysés sont en exposition probable."
+            ]
+          },
+          "statut": {
+            "type": "string",
+            "enum": ["non_relue", "refusee", "code", "donnees"],
+            "title": "Statut",
+            "description": "donnees : question courante, le code répond depuis nos données (sans modèle) ; code : salutation ; refusee : la réponse du modèle n'a pas passé les contrôles ; on affiche alors « Je n'ai pas cette information dans nos données. »"
+          },
+          "motif": {
+            "type": "string",
+            "title": "Motif",
+            "description": "Pourquoi les contrôles ont refusé la réponse (pour l'équipe, pas pour l'écran)",
+            "default": ""
+          },
+          "faits_utilises": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Faits Utilises",
+            "default": [],
+            "examples": [["Classement", "Produits analysés"]]
+          },
+          "source_nom": { "type": "string", "title": "Source Nom" },
+          "source_url": { "type": "string", "title": "Source Url" },
+          "modele": { "type": "string", "title": "Modele" },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement",
+            "default": "Réponse générée en direct à partir de nos données, non relue."
+          }
+        },
+        "type": "object",
+        "required": [
+          "evenement_id",
+          "compte_id",
+          "question",
+          "reponse",
+          "statut",
+          "source_nom",
+          "source_url",
+          "modele"
+        ],
+        "title": "ReponseDiscussion"
+      },
+      "ReponseSujet": {
+        "properties": {
+          "sujet": { "type": "string", "title": "Sujet" },
+          "statut": {
+            "type": "string",
+            "enum": ["trouve", "inconnu"],
+            "title": "Statut",
+            "description": "inconnu : aucun événement de nos données ne couvre ce sujet"
+          },
+          "reponse": {
+            "type": "string",
+            "title": "Reponse",
+            "examples": [
+              "Compris : vous voulez suivre la récolte de rose de Damas. Dans nos données : …"
+            ]
+          },
+          "compris": {
+            "type": "string",
+            "title": "Compris",
+            "description": "La phrase de l'IA seule ; le reste de reponse (chiffres, question) est écrit par le code",
+            "default": ""
+          },
+          "evenements": {
+            "items": { "$ref": "#/components/schemas/EvenementTrouve" },
+            "type": "array",
+            "title": "Evenements",
+            "description": "Les événements trouvés, le plus précis d'abord. Plusieurs : l'app propose un bouton par événement, puis POST /discussion",
+            "default": []
+          },
+          "modele": { "type": "string", "title": "Modele" },
+          "motif": {
+            "type": "string",
+            "title": "Motif",
+            "description": "Pourquoi la phrase du modèle a été remplacée par celle du code (pour l'équipe)",
+            "default": ""
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement",
+            "default": "Réponse générée en direct à partir de nos données, non relue."
+          }
+        },
+        "type": "object",
+        "required": ["sujet", "statut", "reponse", "modele"],
+        "title": "ReponseSujet"
+      },
       "Sante": {
         "properties": {
           "status": { "type": "string", "title": "Status", "examples": ["ok"] },
@@ -1221,6 +1906,19 @@
         "type": "object",
         "required": ["evenement_id", "origine_textes"],
         "title": "TextesEvenement"
+      },
+      "Tour": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Question"
+          },
+          "reponse": { "type": "string", "maxLength": 800, "title": "Reponse" }
+        },
+        "type": "object",
+        "required": ["question", "reponse"],
+        "title": "Tour"
       },
       "ValidationError": {
         "properties": {

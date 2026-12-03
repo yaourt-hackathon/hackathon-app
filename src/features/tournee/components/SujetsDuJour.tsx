@@ -1,8 +1,9 @@
 import { Button, Chip, IconChevronRight } from '@heroui/react';
 import { buttonVariants, linkVariants } from '@heroui/styles';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Pastille } from '@/components/Pastille';
+import { disponibiliteQuery } from '@/features/assistant/queries';
 import { PiedDonnees } from '@/features/tournee/components/PiedDonnees';
 import { Contenu, EnTete, Volet } from '@/features/tournee/components/Volet';
 import type { EvenementDetecte } from '@/features/tournee/evenements';
@@ -33,14 +34,17 @@ type Sujet = EvenementDetecte & {
 // Stories 1 et 2, écran « Accueil — sujets du jour » de la maquette v6
 export function SujetsDuJour() {
   const { data, isFetching, refetch } = useSuspenseQuery(evenementsQuery());
+  // Sans attendre : le lien n'apparaît qu'une fois la réponse connue
+  const { data: ia } = useQuery(disponibiliteQuery());
   const [principal, ...autres] = data.evenements;
 
   return (
     <Volet>
       <EnTete
-        // Seulement si l'IA a une réponse prévue (ADR 0012)
+        // Seulement si l'IA a une réponse prévue (ADR 0012), ou si le modèle
+        // tourne et répond en direct (ADR 0013)
         aDroite={
-          data.phrasesSaisie.length > 0 && (
+          (data.phrasesSaisie.length > 0 || ia?.disponible) && (
             <Link
               to="/saisir-un-sujet"
               className={buttonVariants({

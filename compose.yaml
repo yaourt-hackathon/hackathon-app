@@ -20,7 +20,15 @@ services:
     # Dépôt data épinglé sur un commit : l'app est testée contre cette version
     # de l'API, pas contre develop qui bouge chaque nuit. Changer de version :
     # remplacer le commit, puis `npm run api:pull` si le contrat a changé.
-    build: https://github.com/yaourt-hackathon/data.git#e480e4111525c37aaf769981690e26f18053b952
+    build: https://github.com/yaourt-hackathon/data.git#fa0e26e2567700274a022702cf87b106c752793f
     ports:
       # Pour `npm run dev` hors conteneur (DATA_API_URL=http://localhost:8000)
       - '127.0.0.1:${DATA_API_PORT:-8000}:8000'
+    environment:
+      # L'assistant d'appel parle en direct au modèle local (ADR 0013) :
+      # Ollama ouvert sur la machine, avec qwen2.5:7b. Sans lui, l'API répond
+      # « indisponible » et l'app cache les boutons IA. La CI n'en a pas.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      # host.docker.internal existe d'office sur macOS, pas sous Linux
+      - 'host.docker.internal:host-gateway'
