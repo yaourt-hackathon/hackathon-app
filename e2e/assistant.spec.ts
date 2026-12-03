@@ -1,19 +1,8 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
-import { modeDonnees } from './outils';
+import { expect, test } from '@playwright/test';
+import { modeleEnDirect } from './outils';
 
 // L'assistant IA en direct (ADR 0013) n'existe que si le modèle tourne : en
 // CI, sans Ollama, il est absent et le reste de l'app ne change pas.
-async function modeleEnDirect(request: APIRequestContext) {
-  if ((await modeDonnees(request)) !== 'api') return false;
-  const port = process.env.DATA_API_PORT ?? '8000';
-  const reponse = await request.get(
-    `http://localhost:${port}/discussion/disponible`,
-  );
-  if (!reponse.ok()) return false;
-  const etat = (await reponse.json()) as { disponible?: boolean };
-  return etat.disponible === true;
-}
-
 test("la fiche n'a le bloc « Préparer avec l'IA » que si le modèle tourne", async ({
   page,
   request,

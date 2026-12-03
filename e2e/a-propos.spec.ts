@@ -6,8 +6,9 @@ test('le bandeau de démo ouvre « À propos »', async ({ page }) => {
   const bandeau = page.getByRole('complementary', {
     name: 'Version de démonstration',
   });
+  // Prototype : le modèle répond en direct sur la machine (ADR 0013)
   await expect(bandeau).toContainText(
-    "Démo · les réponses de l'IA sont pré-calculées",
+    /Démo · les réponses de l'IA sont pré-calculées|Prototype · l'assistant IA répond en direct/,
   );
   await bandeau.getByRole('link', { name: 'À propos' }).click();
 

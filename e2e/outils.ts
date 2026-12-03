@@ -16,6 +16,21 @@ export async function modeDonnees(
   return source;
 }
 
+/**
+ * Le modèle de l'assistant IA tourne-t-il (ADR 0013) ? Jamais en CI : pas
+ * d'Ollama. Lu sur l'API data, à côté de l'app (compose.yaml).
+ */
+export async function modeleEnDirect(request: APIRequestContext) {
+  if ((await modeDonnees(request)) !== 'api') return false;
+  const port = process.env.DATA_API_PORT ?? '8000';
+  const reponse = await request.get(
+    `http://localhost:${port}/discussion/disponible`,
+  );
+  if (!reponse.ok()) return false;
+  const etat = (await reponse.json()) as { disponible?: boolean };
+  return etat.disponible === true;
+}
+
 /** Vocabulaire de docs/produit.md : jamais de verdict juridique. */
 export async function sansMotInterdit(page: Page) {
   await expect(page.locator('body')).not.toContainText(

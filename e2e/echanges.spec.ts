@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { modeDonnees, sansMotInterdit } from './outils';
+import { modeDonnees, modeleEnDirect, sansMotInterdit } from './outils';
 
 // Les trois échanges avec l'IA (ADR 0010) : ses réponses sont écrites à
 // l'avance et relues ; seule l'API data en a, le scénario de démo n'en a pas.
@@ -71,7 +71,10 @@ test.describe('API data', () => {
 
   test('« Saisir un sujet » : la fiche, la question de précision, puis le sujet choisi', async ({
     page,
+    request,
   }) => {
+    // Modèle ouvert : « Saisir un sujet » répond en direct (ADR 0013)
+    test.skip(await modeleEnDirect(request), 'phrases prévues : sans modèle');
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /Saisir un sujet/ }).click();
     await expect(
@@ -101,7 +104,12 @@ test.describe('API data', () => {
     await expect(page).toHaveURL(/\/evenements\/EVT-006\/clients/);
   });
 
-  test('« Toutes les roses » ouvre le sujet de départ', async ({ page }) => {
+  test('« Toutes les roses » ouvre le sujet de départ', async ({
+    page,
+    request,
+  }) => {
+    // Modèle ouvert : « Saisir un sujet » répond en direct (ADR 0013)
+    test.skip(await modeleEnDirect(request), 'phrases prévues : sans modèle');
     await page.goto('/saisir-un-sujet', { waitUntil: 'networkidle' });
     await page
       .getByLabel("L'actualité")
